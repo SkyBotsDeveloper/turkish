@@ -109,12 +109,12 @@ async def unban_assistant(_, callback: CallbackQuery):
     try:
         await app.unban_chat_member(chat_id, userbot.id)
         await callback.answer(
-            "ᴍʏ ᴀssɪsᴛᴀɴᴛ ɪᴅ ᴜɴʙᴀɴɴᴇᴅ sᴜᴄᴄᴇssғᴜʟʟʏ🥰🥳\n\n➻ ɴᴏᴡ ʏᴏᴜ ᴄᴀɴ ᴘʟᴀʏ sᴏɴɢs🫠🔉\n\nTʜᴀɴᴋ ʏᴏᴜ💗",
+            "Yardımcı hesabımın yasağı başarıyla kaldırıldı 🥰🥳\n\n➻ Artık şarkı çalabilirsiniz 🫠🔉\n\nTeşekkürler 💗",
             show_alert=True,
         )
     except Exception:
         await callback.answer(
-            "Fᴀɪʟᴇᴅ ᴛᴏ ᴜɴʙᴀɴ ᴍʏ ᴀssɪsᴛᴀɴᴛ ʙᴇᴄᴀᴜsᴇ ɪ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ʙᴀɴ ᴘᴏᴡᴇʀ\n\n➻ Pʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴍᴇ ʙᴀɴ ᴘᴏᴡᴇʀ sᴏ ᴛʜᴀᴛ ɪ ᴄᴀɴ ᴜɴʙᴀɴ ᴍʏ ᴀssɪsᴛᴀɴᴛ ɪᴅ",
+            "Yasaklama yetkim olmadığı için yardımcı hesabımın yasağını kaldıramadım.\n\n➻ Lütfen yardımcı hesabın yasağını kaldırabilmem için bana yasaklama yetkisi verin.",
             show_alert=True,
         )
 
@@ -434,8 +434,8 @@ async def handle_seek(callback: CallbackQuery, _, chat_id: int, command: str, us
         if (duration_played - duration_to_skip) <= 10:
             bet = seconds_to_min(duration_played)
             return await callback.answer(
-                f"» ʙᴏᴛ ɪs ᴜɴᴀʙʟᴇ ᴛᴏ sᴇᴇᴋ ʙᴇᴄᴀᴜsᴇ ᴛʜᴇ ᴅᴜʀᴀᴛɪᴏɴ ᴇxᴄᴇᴇᴅs.\n\n"
-                f"ᴄᴜʀʀᴇɴᴛʟʏ ᴩʟᴀʏᴇᴅ :** {bet}** ᴍɪɴᴜᴛᴇs ᴏᴜᴛ ᴏғ **{duration}** ᴍɪɴᴜᴛᴇs.",
+                f"» Süre sınırı aşıldığı için ileri/geri sarılamıyor.\n\n"
+                f"Şu anda çalınan: **{bet}** dakika / toplam **{duration}** dakika.",
                 show_alert=True
             )
         to_seek = duration_played - duration_to_skip + 1
@@ -443,8 +443,8 @@ async def handle_seek(callback: CallbackQuery, _, chat_id: int, command: str, us
         if (duration_seconds - (duration_played + duration_to_skip)) <= 10:
             bet = seconds_to_min(duration_played)
             return await callback.answer(
-                f"» ʙᴏᴛ ɪs ᴜɴᴀʙʟᴇ ᴛᴏ sᴇᴇᴋ ʙᴇᴄᴀᴜsᴇ ᴛʜᴇ ᴅᴜʀᴀᴛɪᴏɴ ᴇxᴄᴇᴇᴅs.\n\n"
-                f"ᴄᴜʀʀᴇɴᴛʟʏ ᴩʟᴀʏᴇᴅ :** {bet}** ᴍɪɴᴜᴛᴇs ᴏᴜᴛ ᴏғ **{duration}** ᴍɪɴᴜᴛᴇs.",
+                f"» Süre sınırı aşıldığı için ileri/geri sarılamıyor.\n\n"
+                f"Şu anda çalınan: **{bet}** dakika / toplam **{duration}** dakika.",
                 show_alert=True
             )
         to_seek = duration_played + duration_to_skip + 1
@@ -470,7 +470,7 @@ async def handle_seek(callback: CallbackQuery, _, chat_id: int, command: str, us
     else:
         db[chat_id][0]["played"] += duration_to_skip
     seek_message = _["admin_25"].format(seconds_to_min(to_seek))
-    await mystic.edit_text(f"{seek_message}\n\nᴄʜᴀɴɢᴇs ᴅᴏɴᴇ ʙʏ : {user_mention} !")
+    await mystic.edit_text(f"{seek_message}\n\nDeğişikliği yapan: {user_mention} !")
 
 
 async def markup_timer():
@@ -520,7 +520,7 @@ async def close_menu(_, query: CallbackQuery):
     try:
         await query.answer()
         await query.message.delete()
-        msg = await query.message.reply_text(f"✅ ᴄʟᴏꜱᴇᴅ ʙʏ : {query.from_user.mention}")
+        msg = await query.message.reply_text(f"✅ Kapatan: {query.from_user.mention}")
         await asyncio.sleep(2)
         await msg.delete()
     except:

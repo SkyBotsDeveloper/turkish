@@ -16,7 +16,7 @@ async def meme_command(client, message):
         data = response.json()
 
         if response.status_code == 403 or "message" in data and "Unable to Access Subreddit" in data["message"]:
-            await message.reply_text("❌ Memes from this category are not found. Please try a different one.")
+            await message.reply_text("❌ Bu kategoride meme bulunamadı. Lütfen farklı bir kategori deneyin.")
             return
 
         meme_url = data.get("url")
@@ -26,12 +26,12 @@ async def meme_command(client, message):
 
         caption = (
             f"{title}\n\n"
-            f"Request by {message.from_user.mention}\n"
-            f"Bot username: @{bot_info.username}"
+            f"İsteyen: {message.from_user.mention}\n"
+            f"Bot kullanıcı adı: @{bot_info.username}"
         )
 
         await message.reply_photo(photo=meme_url, caption=caption)
 
     except Exception as e:
-        print(f"Error fetching meme: {e}")
-        await message.reply_text("Sorry, I couldn't fetch a meme at the moment.")
+        print(f"Meme alınırken hata: {e}")
+        await message.reply_text("Üzgünüm, şu anda meme getiremiyorum.")

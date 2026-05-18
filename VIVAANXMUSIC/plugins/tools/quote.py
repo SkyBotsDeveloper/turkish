@@ -233,7 +233,7 @@ async def pyrogram_to_quotly(messages, is_reply):
         raise QuotlyException(r.json())
 # ------------------------------------------------------------------------------------------
 
-# Helper function to check if an argument is an integer
+# Bir bağımsız değişkenin sayı olup olmadığını kontrol eder.
 def isArgInt(txt) -> list:
     count = txt
     try:
@@ -261,7 +261,7 @@ async def msg_quotly_cmd(self: Client, ctx: Message):
                 continue  # Ignore invalid arguments
 
     if count < 1 or count > 10:
-        return await ctx.reply_text("Invalid range", delete_after=6)
+        return await ctx.reply_text("Geçersiz aralık", delete_after=6)
     
     # Send processing message
     processing_msg = await ctx.reply_text("❄️")
@@ -288,7 +288,7 @@ async def msg_quotly_cmd(self: Client, ctx: Message):
         bio_sticker.name = "misskatyquote_sticker.webp"
         await ctx.reply_sticker(bio_sticker)
     except Exception as e:
-        await ctx.reply_text(f"ERROR: {e}")
+        await ctx.reply_text(f"HATA: {e}")
     finally:
         await processing_msg.delete()
 # ---------------------------------------------------------------------------------

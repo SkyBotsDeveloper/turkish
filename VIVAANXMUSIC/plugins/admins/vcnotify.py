@@ -14,15 +14,15 @@ from VIVAANXMUSIC.utils.inline import close_markup
 async def vcnotify_control(_, message: Message, strings):
     group_chat_id = message.chat.id
     usage = (
-        "<b>Example :</b>\n\n"
+        "<b>Örnek :</b>\n\n"
         "/vcnotify <code>on</code>\n"
         "/vcnotify <code>off</code>"
     )
 
     if len(message.command) == 1:
-        status = "enabled" if await get_vcnotify(group_chat_id) else "disabled"
+        status = "açık" if await get_vcnotify(group_chat_id) else "kapalı"
         return await message.reply_text(
-            f"» VC join notifications are currently <code>{status}</code> in this chat.",
+            f"» Bu sohbette sesli sohbet katılım bildirimleri şu anda <code>{status}</code>.",
             reply_markup=close_markup(strings),
         )
 
@@ -35,7 +35,7 @@ async def vcnotify_control(_, message: Message, strings):
         if linked_chat_id:
             await JARVIS.maybe_start_vc_join_notifier(linked_chat_id, group_chat_id)
         return await message.reply_text(
-            f"» VC join notifications have been <code>enabled</code> by : {message.from_user.mention}.",
+            f"» Sesli sohbet katılım bildirimleri {message.from_user.mention} tarafından <code>açıldı</code>.",
             reply_markup=close_markup(strings),
         )
 
@@ -45,7 +45,7 @@ async def vcnotify_control(_, message: Message, strings):
         if linked_chat_id:
             await JARVIS.stop_vc_join_notifier(linked_chat_id)
         return await message.reply_text(
-            f"» VC join notifications have been <code>disabled</code> by : {message.from_user.mention}.",
+            f"» Sesli sohbet katılım bildirimleri {message.from_user.mention} tarafından <code>kapatıldı</code>.",
             reply_markup=close_markup(strings),
         )
 

@@ -89,7 +89,7 @@ def _build_keyboard(
     if page > 1:
         nav.append(
             InlineKeyboardButton(
-                "◀️ Prev",
+                "◀️ Önceki",
                 callback_data="tts:"
                 + f"s={step}"
                 + "".join(f"|{k}={v}" for k, v in extra.items())
@@ -99,7 +99,7 @@ def _build_keyboard(
     if page < total_pages:
         nav.append(
             InlineKeyboardButton(
-                "Next ▶️",
+                "Sonraki ▶️",
                 callback_data="tts:"
                 + f"s={step}"
                 + "".join(f"|{k}={v}" for k, v in extra.items())
@@ -134,7 +134,7 @@ async def cmd_voices(client: Client, message: Message):
     """Start interactive TTS selection."""
     if len(message.command) < 2:
         return await message.reply_text(
-            "❌ Please provide the text to convert.\n\nExample: `/voices Hello world`",
+            "❌ Dönüştürülecek metni girin.\n\nÖrnek: `/voices Merhaba dünya`",
             parse_mode=ParseMode.MARKDOWN,
         )
 
@@ -145,7 +145,7 @@ async def cmd_voices(client: Client, message: Message):
 
     kb = _build_keyboard(_languages, step="lang", extra={}, page=1)
     await message.reply_text(
-        "🌐 **Step 1:** Select a language",
+        "🌐 **Adım 1:** Dil seçin",
         reply_markup=kb,
         parse_mode=ParseMode.MARKDOWN,
     )
@@ -156,7 +156,7 @@ async def cmd_tts(client: Client, message: Message):
     """Direct `/tts <voice> <text>` command."""
     if len(message.command) < 3:
         return await message.reply_text(
-            "❌ Usage:\n`/tts <voice_model> <text>`\nAlternatively try `/voices` for guided selection.",
+            "❌ Kullanım:\n`/tts <ses_modeli> <metin>`\nYönlendirmeli seçim için `/voices` deneyebilirsiniz.",
             parse_mode=ParseMode.MARKDOWN,
         )
 
@@ -167,7 +167,7 @@ async def cmd_tts(client: Client, message: Message):
 
     if not any(v["short_name"] == voice for v in _voices):
         return await message.reply_text(
-            f"⚠️ Unknown voice: `{voice}`\nUse `/voiceall` or `/voices` to browse voices.",
+            f"⚠️ Bilinmeyen ses: `{voice}`\nSesleri görmek için `/voiceall` veya `/voices` kullanın.",
             parse_mode=ParseMode.MARKDOWN,
         )
 
@@ -186,7 +186,7 @@ async def cmd_tts(client: Client, message: Message):
         )
     except Exception as exc:  # noqa: BLE001
         print(f"[TTS DIRECT ERROR] {exc}")
-        await message.reply_text("⚠️ Failed to generate speech.")
+        await message.reply_text("⚠️ Ses oluşturulamadı.")
     finally:
         _cleanup(tmp)
 
@@ -205,7 +205,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
     text = _voice_sessions.get(key)
     if not text:
         return await callback.answer(
-            "⚠️ Session expired. Send `/voices` again.", show_alert=True
+            "⚠️ Oturum süresi doldu. `/voices` komutunu tekrar gönderin.", show_alert=True
         )
 
     # -------------------- language level --------------------
@@ -213,7 +213,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
         if "v" not in parts:  # show languages
             kb = _build_keyboard(_languages, "lang", {}, page)
             return await callback.message.edit_text(
-                "🌐 **Step 1:** Select a language",
+                "🌐 **Adım 1:** Dil seçin",
                 reply_markup=kb,
                 parse_mode=ParseMode.MARKDOWN,
             )
@@ -228,7 +228,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
         )
         kb = _build_keyboard(regions, "region", {"l": lang}, 1)
         return await callback.message.edit_text(
-            "🌍 **Step 2:** Select a region",
+            "🌍 **Adım 2:** Bölge seçin",
             reply_markup=kb,
             parse_mode=ParseMode.MARKDOWN,
         )
@@ -247,7 +247,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
             )
             kb = _build_keyboard(regions, "region", {"l": lang}, page)
             return await callback.message.edit_text(
-                "🌍 **Step 2:** Select a region",
+                "🌍 **Adım 2:** Bölge seçin",
                 reply_markup=kb,
                 parse_mode=ParseMode.MARKDOWN,
             )
@@ -258,7 +258,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
         models = sorted([v["short_name"] for v in _voices if v["locale"] == locale])
         kb = _build_keyboard(models, "model", {"l": lang, "r": region}, 1)
         return await callback.message.edit_text(
-            "🔊 **Step 3:** Choose a voice model",
+            "🔊 **Adım 3:** Ses modeli seçin",
             reply_markup=kb,
             parse_mode=ParseMode.MARKDOWN,
         )
@@ -273,7 +273,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
             models = sorted([v["short_name"] for v in _voices if v["locale"] == locale])
             kb = _build_keyboard(models, "model", {"l": lang, "r": region}, page)
             return await callback.message.edit_text(
-                "🔊 **Step 3:** Choose a voice model",
+                "🔊 **Adım 3:** Ses modeli seçin",
                 reply_markup=kb,
                 parse_mode=ParseMode.MARKDOWN,
             )
@@ -295,7 +295,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
             )
         except Exception as exc:  # noqa: BLE001
             print(f"[TTS CALLBACK ERROR] {exc}")
-            await callback.message.reply_text(f"⚠️ Generation failed:\n`{exc}`")
+            await callback.message.reply_text(f"⚠️ Oluşturma başarısız:\n`{exc}`")
         finally:
             _cleanup(tmp)
             _voice_sessions.pop(key, None)
@@ -303,7 +303,7 @@ async def cb_tts(client: Client, callback: CallbackQuery):
 
     # ------------------------------------------------------------------
     # Unknown action
-    await callback.answer("🤔 Unknown action. Send /voices again.", show_alert=True)
+    await callback.answer("🤔 Bilinmeyen işlem. /voices komutunu tekrar gönderin.", show_alert=True)
 
 
 @app.on_message(filters.command("voiceall"))
@@ -318,5 +318,5 @@ async def cmd_voiceall(client: Client, message: Message):
     with open(path, "w", encoding="utf-8") as fp:
         fp.write("\n".join(lines))
 
-    await message.reply_document(document=path, caption="📋 List of all available voices")
+    await message.reply_document(document=path, caption="📋 Kullanılabilir tüm seslerin listesi")
     _cleanup(path)

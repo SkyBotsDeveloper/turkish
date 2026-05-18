@@ -26,7 +26,7 @@ async def autoplay_control(_, message: Message, strings):
         chat_id = message.chat.id
 
     if len(message.command) == 1:
-        status = "enabled" if await get_autoplay(chat_id) else "disabled"
+        status = "açık" if await get_autoplay(chat_id) else "kapalı"
         return await message.reply_text(
             strings["admin_52"].format(status),
             reply_markup=close_markup(strings),

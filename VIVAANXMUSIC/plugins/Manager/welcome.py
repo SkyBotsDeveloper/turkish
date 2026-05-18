@@ -9,17 +9,17 @@ from VIVAANXMUSIC.mongo.welcomedb import is_on, set_state, bump, cool, auto_on
 BG_PATH = "VIVAANXMUSIC/assets/vivaan/welcome.png"
 FALLBACK_PIC = "VIVAANXMUSIC/assets/upic.png"
 FONT_PATH = "VIVAANXMUSIC/assets/vivaan/Arimo.ttf"
-BTN_VIEW = "๏ ᴠɪᴇᴡ ɴᴇᴡ ᴍᴇᴍʙᴇʀ ๏"
-BTN_ADD = "๏ ᴋɪᴅɴᴀᴘ ᴍᴇ ๏"
+BTN_VIEW = "๏ Yeni Üyeyi Gör ๏"
+BTN_ADD = "๏ Beni Gruba Ekle ๏"
 
 CAPTION_TXT = """
-**❅────✦ ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ✦────❅
+**❅────✦ Hoş geldin ✦────❅
 {chat_title}
 ▰▰▰▰▰▰▰▰▰▰▰▰▰
-➻ Nᴀᴍᴇ ✧ {mention}
-➻ Iᴅ ✧ `{uid}`
-➻ Usᴇʀɴᴀᴍᴇ ✧ @{uname}
-➻ Tᴏᴛᴀʟ Mᴇᴍʙᴇʀs ✧ {count}
+➻ İsim ✧ {mention}
+➻ ID ✧ `{uid}`
+➻ Kullanıcı adı ✧ @{uname}
+➻ Toplam üye ✧ {count}
 ▰▰▰▰▰▰▰▰▰▰▰▰▰**
 **❅─────✧❅✦❅✧─────❅**
 """
@@ -63,22 +63,22 @@ def build_pic(av, fn, uid, un):
 
 @app.on_message(filters.command("welcome") & filters.group)
 async def toggle(client, m: Message):
-    usage = "**Usage:**\n⦿/welcome [on|off]\n➤ Vivaan Special Welcome....."
+    usage = "**Kullanım:**\n⦿/welcome [on|off]\n➤ Vivaan özel karşılama"
     if len(m.command) != 2:
         return await m.reply_text(usage)
     u = await client.get_chat_member(m.chat.id, m.from_user.id)
     if u.status not in (enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER):
-        return await m.reply_text("**sᴏʀʀʏ ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ ᴄʜᴀɴɢᴇ ᴡᴇʟᴄᴏᴍᴇ ɴᴏᴛɪғɪᴄᴀᴛɪᴏɴ sᴛᴀᴛᴜs!**")
+        return await m.reply_text("**Üzgünüm, karşılama bildirim durumunu yalnızca yöneticiler değiştirebilir!**")
     flag = m.command[1].lower()
     if flag not in ("on", "off"):
         return await m.reply_text(usage)
     cur = await is_on(m.chat.id)
     if flag == "off" and not cur:
-        return await m.reply_text("**ᴡᴇʟᴄᴏᴍᴇ ɴᴏᴛɪғɪᴄᴀᴛɪᴏɴ ᴀʟʀᴇᴀᴅʏ ᴅɪsᴀʙʟᴇᴅ!**")
+        return await m.reply_text("**Karşılama bildirimi zaten kapalı!**")
     if flag == "on" and cur:
-        return await m.reply_text("**ᴡᴇʟᴄᴏᴍᴇ ɴᴏᴛɪғɪᴄᴀᴛɪᴏɴ ᴀʟʀᴇᴀᴅʏ ᴇɴᴀʙʟᴇᴅ!**")
+        return await m.reply_text("**Karşılama bildirimi zaten açık!**")
     await set_state(m.chat.id, flag)
-    await m.reply_text(f"**{'ᴇɴᴀʙʟᴇᴅ' if flag == 'on' else 'ᴅɪsᴀʙʟᴇᴅ'} ᴡᴇʟᴄᴏᴍᴇ ɪɴ {m.chat.title}**")
+    await m.reply_text(f"**{m.chat.title} içinde karşılama {'açıldı' if flag == 'on' else 'kapatıldı'}**")
 
 
 @app.on_chat_member_updated(filters.group, group=-3)
@@ -94,7 +94,7 @@ async def welcome(client, update: ChatMemberUpdated):
     if not await is_on(cid):
         if await auto_on(cid):
             try:
-                await client.send_message(cid, "**ᴡᴇʟᴄᴏᴍᴇ ᴍᴇssᴀɢᴇs ʀᴇ-ᴇɴᴀʙʟᴇᴅ.**")
+                await client.send_message(cid, "**Karşılama mesajları yeniden açıldı.**")
             except TopicClosed:
                 return
         else:
@@ -106,7 +106,7 @@ async def welcome(client, update: ChatMemberUpdated):
         try:
             return await client.send_message(
                 cid,
-                f"**ᴍᴀssɪᴠᴇ ᴊᴏɪɴ ᴅᴇᴛᴇᴄᴛᴇᴅ (x{burst}). ᴡᴇʟᴄᴏᴍᴇ ᴍᴇssᴀɢᴇs ᴅɪsᴀʙʟᴇᴅ ғᴏʀ {minutes} ᴍɪɴᴜᴛᴇs.**"
+                f"**Yoğun katılım algılandı (x{burst}). Karşılama mesajları {minutes} dakika devre dışı bırakıldı.**"
             )
         except TopicClosed:
             return
@@ -115,13 +115,13 @@ async def welcome(client, update: ChatMemberUpdated):
     avatar = img = None
     try:
         avatar = await client.download_media(user.photo.big_file_id, file_name=f"downloads/pp_{user.id}.png") if user.photo else FALLBACK_PIC
-        img = build_pic(avatar, user.first_name, user.id, user.username or "No Username")
+        img = build_pic(avatar, user.first_name, user.id, user.username or "Kullanıcı adı yok")
         members = await client.get_chat_members_count(cid)
         caption = CAPTION_TXT.format(
             chat_title=update.chat.title,
             mention=user.mention,
             uid=user.id,
-            uname=user.username or "No Username",
+            uname=user.username or "Kullanıcı adı yok",
             count=members
         )
         try:
@@ -148,7 +148,7 @@ async def welcome(client, update: ChatMemberUpdated):
         return
     except Exception:
         try:
-            await client.send_message(cid, f"🎉 Welcome, {user.mention}!")
+            await client.send_message(cid, f"🎉 Hoş geldin, {user.mention}!")
         except TopicClosed:
             return
     finally:

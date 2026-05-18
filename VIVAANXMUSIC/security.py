@@ -197,7 +197,7 @@ def _resolve_host_ips(hostname: str) -> set[str]:
     try:
         infos = socket.getaddrinfo(hostname, None, proto=socket.IPPROTO_TCP)
     except socket.gaierror as exc:
-        raise SecurityError(f"Could not resolve host: {hostname}") from exc
+        raise SecurityError(f"Sunucu adı çözülemedi: {hostname}") from exc
 
     resolved: set[str] = set()
     for family, _, _, _, sockaddr in infos:
@@ -206,7 +206,7 @@ def _resolve_host_ips(hostname: str) -> set[str]:
         elif family == socket.AF_INET6:
             resolved.add(sockaddr[0])
     if not resolved:
-        raise SecurityError(f"Could not resolve host: {hostname}")
+        raise SecurityError(f"Sunucu adı çözülemedi: {hostname}")
     return resolved
 
 
@@ -228,23 +228,23 @@ def validate_public_http_url(
 ) -> str:
     candidate = (url or "").strip()
     if not candidate:
-        raise SecurityError("URL is required.")
+        raise SecurityError("URL gerekli.")
     if contains_secret_value(candidate):
-        raise SecurityError("URL contains a protected secret value.")
+        raise SecurityError("URL korunan bir gizli değer içeriyor.")
 
     parsed = urlsplit(candidate)
     if parsed.scheme.lower() not in {"http", "https"}:
-        raise SecurityError("Only http:// or https:// URLs are allowed.")
+        raise SecurityError("Yalnızca http:// veya https:// URL'lerine izin verilir.")
     if not parsed.hostname:
-        raise SecurityError("URL host is missing.")
+        raise SecurityError("URL sunucusu eksik.")
     if parsed.username or parsed.password:
-        raise SecurityError("Credentialed URLs are not allowed.")
+        raise SecurityError("Kimlik bilgisi içeren URL'lere izin verilmez.")
 
     host = parsed.hostname.lower().rstrip(".")
     if host in BLOCKED_HOSTS or any(host.endswith(suffix) for suffix in BLOCKED_HOST_SUFFIXES):
-        raise SecurityError("Local or internal hosts are blocked.")
+        raise SecurityError("Yerel veya dahili sunucular engellendi.")
     if allowed_hosts and not _host_matches(host, allowed_hosts, allow_subdomains):
-        raise SecurityError("This host is not allowed.")
+        raise SecurityError("Bu sunucuya izin verilmiyor.")
 
     try:
         direct_ip = ipaddress.ip_address(host)
@@ -252,10 +252,10 @@ def validate_public_http_url(
         resolved_ips = _resolve_host_ips(host)
         for resolved_ip in resolved_ips:
             if not _is_public_ip(resolved_ip):
-                raise SecurityError("Private or local network targets are blocked.")
+                raise SecurityError("Özel veya yerel ağ hedefleri engellendi.")
     else:
         if not _is_public_ip(str(direct_ip)):
-            raise SecurityError("Private or local network targets are blocked.")
+            raise SecurityError("Özel veya yerel ağ hedefleri engellendi.")
 
     return candidate
 
@@ -264,19 +264,19 @@ def validate_github_repo_url(url: str) -> str:
     safe_url = validate_public_http_url(url, allowed_hosts={"github.com", "www.github.com"})
     parsed = urlsplit(safe_url)
     if parsed.scheme.lower() != "https":
-        raise SecurityError("Repository URL must use https://")
+        raise SecurityError("Depo URL'si https:// kullanmalıdır.")
     if parsed.query or parsed.fragment:
-        raise SecurityError("Repository URL must not contain query strings or fragments.")
+        raise SecurityError("Depo URL'si sorgu metni veya parça içermemelidir.")
 
     parts = [part for part in parsed.path.split("/") if part]
     if len(parts) < 2:
-        raise SecurityError("Repository URL must be in the form https://github.com/<owner>/<repo>")
+        raise SecurityError("Depo URL'si https://github.com/<sahip>/<depo> biçiminde olmalıdır.")
 
     owner = parts[0]
     repo = parts[1]
     if repo.endswith(".git"):
         repo = repo[:-4]
     if not owner or not repo:
-        raise SecurityError("Repository URL must include owner and repo.")
+        raise SecurityError("Depo URL'si sahip ve depo adını içermelidir.")
 
     return f"https://github.com/{owner}/{repo}.git"

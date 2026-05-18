@@ -1,38 +1,41 @@
 import asyncio
 from datetime import datetime
+
 from pyrogram import filters
+
+from config import OWNER_ID
 from VIVAANXMUSIC import app
 from VIVAANXMUSIC.core.userbot import Userbot
-from config import OWNER_ID
 
 userbot = Userbot()
+last_checked_time = None
 
 BOT_LIST = [
     "Bloody_musicbot",
     "Vivaanmusicclubbot",
     "you_tubemusic2bot",
     "Vivan_music_bot",
-    "SkyBeatzBot"
+    "SkyBeatzBot",
 ]
+
 
 @app.on_message(filters.command("botschk") & filters.group)
 async def check_bots_command(client, message):
     global last_checked_time
 
     if message.from_user.id != OWNER_ID:
-        return await message.reply_text("🚫 You are not authorized to use this command.")
+        return await message.reply_text("Bu komutu kullanma yetkiniz yok.")
 
     if not userbot.one.is_connected:
         await userbot.one.start()
 
     processing_msg = await message.reply_photo(
         photo="https://graph.org/file/e6b215db83839e8edf831.jpg",
-        caption="**ᴄʜᴇᴄᴋɪɴɢ ʙᴏᴛs sᴛᴀᴛs ᴀʟɪᴠᴇ ᴏʀ ᴅᴇᴀᴅ...**"
+        caption="**Botların aktif veya pasif durumu kontrol ediliyor...**",
     )
 
     start_time = datetime.now()
-
-    response = "**ʙᴏᴛs sᴛᴀᴛᴜs ᴅᴇᴀᴅ ᴏʀ ᴀʟɪᴠᴇ ᴄʜᴇᴄᴋᴇʀ**\n\n"
+    response = "**Bot aktiflik durumu kontrolü**\n\n"
 
     for bot_username in BOT_LIST:
         try:
@@ -40,15 +43,15 @@ async def check_bots_command(client, message):
             await asyncio.sleep(0.5)
             await userbot.one.send_message(bot.id, "/start")
             await asyncio.sleep(3)
-            
+
             async for bot_message in userbot.one.get_chat_history(bot.id, limit=1):
-                status = "ᴏɴʟɪɴᴇ ✨" if bot_message.from_user.id == bot.id else "ᴏғғʟɪɴᴇ ❄"
-                response += f"╭⎋ {bot.mention}\n╰⊚ **sᴛᴀᴛᴜs: {status}**\n\n"
+                status = "çevrimiçi" if bot_message.from_user.id == bot.id else "çevrimdışı"
+                response += f"{bot.mention}\n**Durum:** {status}\n\n"
         except Exception:
-            response += f"╭⎋ {bot_username}\n╰⊚ **sᴛᴀᴛᴜs: ᴇʀʀᴏʀ ❌**\n\n"
-    
+            response += f"{bot_username}\n**Durum:** hata\n\n"
+
     last_checked_time = start_time.strftime("%Y-%m-%d")
-    await processing_msg.edit_caption(f"{response}⏲️ ʟᴀsᴛ ᴄʜᴇᴄᴋ: {last_checked_time}")
+    await processing_msg.edit_caption(f"{response}Son kontrol: {last_checked_time}")
 
     if userbot.one.is_connected:
         await userbot.one.stop()

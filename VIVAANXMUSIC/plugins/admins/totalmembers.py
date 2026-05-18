@@ -14,7 +14,7 @@ async def collect_members(chat_id, processing_msg):
         })
         if len(members_list) % 100 == 0:
             try:
-                await processing_msg.edit_text(f"Collected {len(members_list)} members so far...")
+                await processing_msg.edit_text(f"Şimdiye kadar {len(members_list)} üye toplandı...")
             except Exception:
                 pass
     return members_list
@@ -30,7 +30,7 @@ async def user_command(_, message):
         ]]
     )
     await message.reply_text(
-        "In which format do you want the members list?",
+        "Üye listesini hangi biçimde istiyorsunuz?",
         reply_markup=keyboard
     )
 
@@ -47,7 +47,7 @@ async def members_format_callback(_, callback_query):
     except Exception:
         pass
 
-    processing_msg = await callback_query.message.reply_text("Collecting members, please wait...")
+    processing_msg = await callback_query.message.reply_text("Üyeler toplanıyor, lütfen bekleyin...")
     chat_id = callback_query.message.chat.id
 
     members_list = await collect_members(chat_id, processing_msg)
@@ -61,13 +61,13 @@ async def members_format_callback(_, callback_query):
         csv_str = csv_text.getvalue()
         file_bytes = BytesIO(csv_str.encode("utf-8"))
         file_name = "members.csv"
-        caption_text = "Here is the list of chat members in CSV format."
+        caption_text = "Sohbet üyeleri listesi CSV biçiminde."
     else:
         text_lines = [f"{member['username']} - {member['userid']}" for member in members_list]
         txt_str = "\n".join(text_lines)
         file_bytes = BytesIO(txt_str.encode("utf-8"))
         file_name = "members.txt"
-        caption_text = "Here is the list of chat members in TXT format."
+        caption_text = "Sohbet üyeleri listesi TXT biçiminde."
 
     file_bytes.seek(0)
 

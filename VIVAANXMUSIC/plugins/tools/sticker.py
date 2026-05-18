@@ -25,63 +25,63 @@ def _cs_kwargs(is_anim: bool, is_vid: bool) -> dict:
 @app.on_message(filters.command("st") & ~filters.reply)
 async def send_by_id(client, message):
     if len(message.command) != 2:
-        return await message.reply_text("usage: /st <sticker_id>")
+        return await message.reply_text("Kullanım: /st <sticker_id>")
     sid = message.command[1]
     try:
         await client.send_sticker(message.chat.id, sid)
     except Exception as e:
-        await message.reply_text(f"error: {e}")
+        await message.reply_text(f"Hata: {e}")
 
 
 @app.on_message(filters.command(["stickerid", "stid"]) & filters.reply)
 async def show_ids(_, message):
     st = message.reply_to_message.sticker
     if not st:
-        return await message.reply_text("reply to a sticker")
+        return await message.reply_text("Bir çıkartmaya yanıt verin.")
     await message.reply_text(
-        f"sticker id: `{st.file_id}`\n"
-        f"unique id: `{st.file_unique_id}`"
+        f"Çıkartma ID: `{st.file_id}`\n"
+        f"Benzersiz ID: `{st.file_unique_id}`"
     )
 
 
 @app.on_message(filters.command("stdl") & filters.reply)
 async def download_sticker(client, message):
-    proc = await message.reply_text("➣ downloading…")
+    proc = await message.reply_text("İndiriliyor...")
     st = message.reply_to_message.sticker
     if not st:
-        return await proc.edit("reply to a sticker")
+        return await proc.edit("Bir çıkartmaya yanıt verin.")
     with tempfile.TemporaryDirectory() as td:
         path = await message.reply_to_message.download(os.path.join(td, "st"))
         if st.is_animated:
-            await proc.edit("➣ sending .tgs…")
-            await client.send_document(message.chat.id, path, caption="here's your animated sticker!")
+            await proc.edit(".tgs gönderiliyor...")
+            await client.send_document(message.chat.id, path, caption="Animasyonlu çıkartmanız hazır.")
         elif st.is_video:
-            await proc.edit("➣ sending video…")
-            await client.send_video(message.chat.id, path, supports_streaming=True, caption="here's your video sticker!")
+            await proc.edit("Video gönderiliyor...")
+            await client.send_video(message.chat.id, path, supports_streaming=True, caption="Video çıkartmanız hazır.")
         else:
-            await proc.edit("➣ converting to png…")
+            await proc.edit("PNG'ye dönüştürülüyor...")
             img = Image.open(path)
             out = f"{path}.png"
             img.save(out, "PNG")
-            await client.send_photo(message.chat.id, out, caption="here's your static image!")
+            await client.send_photo(message.chat.id, out, caption="Statik görseliniz hazır.")
     await proc.delete()
 
 
 @app.on_message(filters.command("packkang") & filters.reply)
 async def pack_clone(client, message):
-    proc = await message.reply_text("➣ cloning pack…")
+    proc = await message.reply_text("Paket klonlanıyor...")
     st = message.reply_to_message.sticker
     if not st:
-        return await proc.edit("reply to a sticker")
+        return await proc.edit("Bir çıkartmaya yanıt verin.")
     if not st.set_name:
-        return await proc.edit("this sticker is not part of a public pack")
+        return await proc.edit("Bu çıkartma herkese açık bir pakete ait değil.")
     try:
         sset = await client.invoke(
             raw.functions.messages.GetStickerSet(
                 stickerset=raw.types.InputStickerSetShortName(short_name=st.set_name), hash=0
             )
         )
-        title = message.command[1] if len(message.command) > 1 else f"{message.from_user.first_name}'s pack"
+        title = message.command[1] if len(message.command) > 1 else f"{message.from_user.first_name} paketi"
         short = f"pack_{uuid4().hex[:8]}_by_{BOT_USERNAME}"
         items = []
         for doc in sset.documents:
@@ -104,10 +104,10 @@ async def pack_clone(client, message):
             )
         )
         await proc.edit(
-            f"cloned {len(items)} stickers!",
-            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("view pack", url=f"https://t.me/addstickers/{short}")]]),
+            f"{len(items)} çıkartma klonlandı!",
+            reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Paketi görüntüle", url=f"https://t.me/addstickers/{short}")]]),
         )
     except StickersetInvalid:
-        await proc.edit("invalid sticker set")
+        await proc.edit("Geçersiz çıkartma seti.")
     except Exception as e:
-        await proc.edit(f"error: {e}")
+        await proc.edit(f"Hata: {e}")

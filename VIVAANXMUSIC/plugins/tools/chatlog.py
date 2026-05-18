@@ -1,9 +1,10 @@
 import asyncio
 import random
 import urllib.parse
-from pyrogram import filters, errors, types
-from pyrogram.types import Message, InlineKeyboardButton, InlineKeyboardMarkup
 from typing import Optional
+
+from pyrogram import errors, filters, types
+from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from config import LOGGER_ID
 from VIVAANXMUSIC import app
@@ -19,14 +20,18 @@ PHOTOS = [
     "https://files.catbox.moe/h9303i.png",
 ]
 
+
 def _is_valid_url(url: Optional[str]) -> bool:
     if not url:
         return False
     try:
         parsed = urllib.parse.urlparse(url.strip())
-        return parsed.scheme in ("http", "https", "tg") and (parsed.netloc or parsed.path)
+        return parsed.scheme in ("http", "https", "tg") and (
+            parsed.netloc or parsed.path
+        )
     except Exception:
         return False
+
 
 async def _ensure_bot_info() -> None:
     global BOT_INFO, BOT_ID
@@ -35,7 +40,8 @@ async def _ensure_bot_info() -> None:
             BOT_INFO = await app.get_me()
             BOT_ID = BOT_INFO.id
         except Exception as e:
-            print(f"Failed to get bot info: {e}")
+            print(f"Bot bilgisi alınamadı: {e}")
+
 
 async def safe_send_photo(chat_id, photo, caption, reply_markup=None, max_retries=3):
     for attempt in range(max_retries):
@@ -44,21 +50,18 @@ async def safe_send_photo(chat_id, photo, caption, reply_markup=None, max_retrie
                 chat_id=chat_id,
                 photo=photo,
                 caption=caption,
-                reply_markup=reply_markup
+                reply_markup=reply_markup,
             )
         except errors.FloodWait as e:
             await asyncio.sleep(e.value + 1)
         except errors.ButtonUrlInvalid:
-            return await app.send_photo(
-                chat_id=chat_id,
-                photo=photo,
-                caption=caption
-            )
+            return await app.send_photo(chat_id=chat_id, photo=photo, caption=caption)
         except Exception as e:
             if attempt == max_retries - 1:
-                print(f"Failed to send photo after {max_retries} attempts: {e}")
+                print(f"{max_retries} denemeden sonra fotoğraf gönderilemedi: {e}")
                 raise
             await asyncio.sleep(1)
+
 
 @app.on_message(filters.new_chat_members)
 async def join_watcher(_, message: Message):
@@ -86,31 +89,33 @@ async def join_watcher(_, message: Message):
             except Exception:
                 pass
 
+            chat_username = chat.username if chat.username else "Özel"
+            added_by = message.from_user.mention if message.from_user else "Bilinmiyor"
             caption = (
-                "📝 **ᴍᴜsɪᴄ ʙᴏᴛ ᴀᴅᴅᴇᴅ ɪɴ ᴀ ɴᴇᴡ ɢʀᴏᴜᴘ**\n\n"
-                "❅─────✧❅✦❅✧─────❅\n\n"
-                f"📌 **ᴄʜᴀᴛ ɴᴀᴍᴇ:** `{chat.title}`\n"
-                f"🍂 **ᴄʜᴀᴛ ɪᴅ:** `{chat.id}`\n"
-                f"🔐 **ᴄʜᴀᴛ ᴜsᴇʀɴᴀᴍᴇ:** @{chat.username if chat.username else 'Private'}\n"
-                f"🛰 **ᴄʜᴀᴛ ʟɪɴᴋ:** [ᴄʟɪᴄᴋ ʜᴇʀᴇ]({invite_link or 'https://t.me/'})\n"
-                f"📈 **ɢʀᴏᴜᴘ ᴍᴇᴍʙᴇʀs:** `{member_count}`\n"
-                f"🤔 **ᴀᴅᴅᴇᴅ ʙʏ:** {message.from_user.mention if message.from_user else 'Unknown'}"
+                "**Müzik botu yeni bir gruba eklendi**\n\n"
+                f"**Sohbet adı:** `{chat.title}`\n"
+                f"**Sohbet ID:** `{chat.id}`\n"
+                f"**Sohbet kullanıcı adı:** @{chat_username}\n"
+                f"**Sohbet bağlantısı:** [buraya tıkla]({invite_link or 'https://t.me/'})\n"
+                f"**Grup üyesi:** `{member_count}`\n"
+                f"**Ekleyen:** {added_by}"
             )
 
             reply_markup = None
             if _is_valid_url(invite_link):
                 reply_markup = InlineKeyboardMarkup(
-                    [[InlineKeyboardButton("sᴇᴇ ɢʀᴏᴜᴘ 👀", url=invite_link.strip())]]
+                    [[InlineKeyboardButton("Grubu Gör", url=invite_link.strip())]]
                 )
 
             await safe_send_photo(
                 LOGGER_ID,
                 photo=random.choice(PHOTOS),
                 caption=caption,
-                reply_markup=reply_markup
+                reply_markup=reply_markup,
             )
     except Exception as e:
-        print(f"Error in join_watcher: {e}")
+        print(f"join_watcher içinde hata: {e}")
+
 
 @app.on_message(filters.left_chat_member)
 async def on_left_chat_member(_, message: Message):
@@ -122,15 +127,15 @@ async def on_left_chat_member(_, message: Message):
         if message.left_chat_member.id != BOT_ID:
             return
 
-        remover = message.from_user.mention if message.from_user else "**ᴜɴᴋɴᴏᴡɴ ᴜsᴇʀ**"
+        remover = message.from_user.mention if message.from_user else "**Bilinmeyen kullanıcı**"
         chat = message.chat
 
         text = (
-            "✫ **<u>#ʟᴇғᴛ_ɢʀᴏᴜᴘ</u>** ✫\n\n"
-            f"📌 **ᴄʜᴀᴛ ɴᴀᴍᴇ:** `{chat.title}`\n"
-            f"🆔 **ᴄʜᴀᴛ ɪᴅ:** `{chat.id}`\n"
-            f"👤 **ʀᴇᴍᴏᴠᴇᴅ ʙʏ:** {remover}\n"
-            f"🤖 **ʙᴏᴛ:** @{BOT_INFO.username}"
+            "**#gruptan_ayrıldı**\n\n"
+            f"**Sohbet adı:** `{chat.title}`\n"
+            f"**Sohbet ID:** `{chat.id}`\n"
+            f"**Kaldıran:** {remover}\n"
+            f"**Bot:** @{BOT_INFO.username}"
         )
 
         max_retries = 3
@@ -142,6 +147,8 @@ async def on_left_chat_member(_, message: Message):
                 await asyncio.sleep(e.value + 1)
             except Exception as e:
                 if attempt == max_retries - 1:
-                    print(f"Failed to send left chat message after {max_retries} attempts: {e}")
+                    print(
+                        f"{max_retries} denemeden sonra ayrılma mesajı gönderilemedi: {e}"
+                    )
     except Exception as e:
-        print(f"Error in on_left_chat_member: {e}")
+        print(f"on_left_chat_member içinde hata: {e}")

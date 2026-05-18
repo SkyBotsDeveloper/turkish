@@ -54,7 +54,7 @@ vc_join_notice_cache = {}
 
 def validate_stream_path(path: str) -> str:
     if path is None or (isinstance(path, str) and not path.strip()):
-        raise AssistantErr("Unable to prepare stream source. Please try again.")
+        raise AssistantErr("Yayın kaynağı hazırlanamadı. Lütfen tekrar deneyin.")
     return path
 
 
@@ -218,15 +218,15 @@ class Call:
             user = await app.get_users(user_id)
             name = " ".join(
                 part for part in [user.first_name, user.last_name] if part
-            ).strip() or user.username or "Unknown User"
+            ).strip() or user.username or "Bilinmeyen kullanıcı"
             username = f" (@{user.username})" if user.username else ""
         except Exception:
-            name = "Unknown User"
+            name = "Bilinmeyen kullanıcı"
             username = ""
 
         await app.send_message(
             notify_chat_id,
-            f"Joined VC\nName: {name}{username}\nUser ID: <code>{user_id}</code>",
+            f"Sesli sohbete katıldı\nAd: {name}{username}\nKullanıcı ID: <code>{user_id}</code>",
         )
 
     async def _handle_group_call_participants_update(
@@ -470,7 +470,7 @@ class Call:
     @capture_internal_err
     async def speedup_stream(self, chat_id: int, file_path: str, speed: float, playing: list) -> None:
         if not isinstance(playing, list) or not playing or not isinstance(playing[0], dict):
-            raise AssistantErr("Invalid stream info for speedup.")
+            raise AssistantErr("Hızlandırma için geçersiz yayın bilgisi.")
 
         assistant = await group_assistant(self, chat_id)
         base = os.path.basename(file_path)
@@ -558,10 +558,10 @@ class Call:
                 raise AssistantErr(_["call_8"])
             if is_too_many_open_files(e):
                 raise AssistantErr(
-                    "Server open-file limit reached. Please try again in a few seconds."
+                    "Sunucunun açık dosya sınırına ulaşıldı. Lütfen birkaç saniye sonra tekrar deneyin."
                 )
             raise AssistantErr(
-                f"ᴜɴᴀʙʟᴇ ᴛᴏ ᴊᴏɪɴ ᴛʜᴇ ɢʀᴏᴜᴘ ᴄᴀʟʟ.\nRᴇᴀsᴏɴ: {e}"
+                f"Grup aramasına katılamadım.\nSebep: {e}"
             )
         self.active_calls.add(chat_id)
         await add_active_chat(chat_id)
@@ -842,7 +842,7 @@ class Call:
 
 
     async def start(self) -> None:
-        LOGGER(__name__).info("Starting PyTgCalls Clients...")
+        LOGGER(__name__).info("PyTgCalls istemcileri başlatılıyor...")
         if config.STRING1:
             await self.one.start()
         if config.STRING2:
@@ -905,9 +905,9 @@ class Call:
                 exc_type, exc_obj, exc_tb = sys.exc_info()
                 full_trace = "".join(traceback.format_exception(exc_type, exc_obj, exc_tb))
                 caption = (
-                    f"🚨 <b>Stream Update Error</b>\n"
-                    f"📍 <b>Update Type:</b> <code>{type(update).__name__}</code>\n"
-                    f"📍 <b>Error Type:</b> <code>{exc_type.__name__}</code>"
+                    f"<b>Yayın güncelleme hatası</b>\n"
+                    f"<b>Güncelleme türü:</b> <code>{type(update).__name__}</code>\n"
+                    f"<b>Hata türü:</b> <code>{exc_type.__name__}</code>"
                 )
                 filename = f"update_error_{getattr(update, 'chat_id', 'unknown')}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
                 await send_large_error(full_trace, caption, filename)
@@ -921,9 +921,9 @@ class Call:
                 exc_type, exc_obj, exc_tb = sys.exc_info()
                 full_trace = "".join(traceback.format_exception(exc_type, exc_obj, exc_tb))
                 caption = (
-                    f"VC Notify Error\n"
-                    f"Update Type: {type(update).__name__}\n"
-                    f"Error Type: {exc_type.__name__}"
+                    f"Sesli sohbet bildirim hatası\n"
+                    f"Güncelleme türü: {type(update).__name__}\n"
+                    f"Hata türü: {exc_type.__name__}"
                 )
                 filename = f"vc_notify_error_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
                 await send_large_error(full_trace, caption, filename)

@@ -116,7 +116,7 @@ async def _get_lyrics_http_client() -> httpx.AsyncClient:
                 )
             except OSError as exc:
                 raise LyricsError(
-                    "Lyrics search is busy right now. Please try again in a moment."
+                    "Şarkı sözü araması şu anda meşgul. Lütfen birazdan tekrar deneyin."
                 ) from exc
         return _lyrics_http_client
 
@@ -138,7 +138,7 @@ async def _request(
         async with _lyrics_request_semaphore:
             return await client.get(url, **kwargs)
     except OSError as exc:
-        raise LyricsError("Lyrics search is busy right now. Please try again in a moment.") from exc
+        raise LyricsError("Şarkı sözü araması şu anda meşgul. Lütfen birazdan tekrar deneyin.") from exc
 
 
 def _clean_lyrics_text(value: str | None) -> str:
@@ -757,7 +757,7 @@ def _is_candidate_relevant(query: str, candidate: LyricsCandidate) -> bool:
 async def search_lyrics_candidates(query: str) -> list[LyricsCandidate]:
     text = _clean_text(query)
     if not text:
-        raise LyricsError("Please provide a song name or some lyrics to search.")
+        raise LyricsError("Lütfen aramak için bir şarkı adı veya söz satırı yazın.")
 
     variants = _query_variants(text)
     tasks = []
@@ -799,7 +799,7 @@ async def search_lyrics_candidates(query: str) -> list[LyricsCandidate]:
     if shortlisted:
         return shortlisted
 
-    detail = failures[0] if failures else "No matching songs found."
+    detail = failures[0] if failures else "Eşleşen şarkı bulunamadı."
     raise LyricsError(detail)
 
 
@@ -1062,4 +1062,4 @@ async def fetch_lyrics(candidate: LyricsCandidate) -> LyricsResult:
             source=candidate.source.upper(),
         )
 
-    raise LyricsError("Lyrics are temporarily unavailable for that selection.")
+    raise LyricsError("Bu seçim için şarkı sözleri geçici olarak kullanılamıyor.")

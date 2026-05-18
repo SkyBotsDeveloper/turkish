@@ -13,14 +13,14 @@ from VIVAANXMUSIC import app
 from VIVAANXMUSIC.utils.free_ai import FreeAIError, generate_video
 
 
-DEFAULT_IMAGE_ANIMATION_PROMPT = "make this image come alive, smooth cinematic motion"
+DEFAULT_IMAGE_ANIMATION_PROMPT = "bu görseli canlandır, akıcı sinematik hareket ekle"
 GENVID_STATUS_MESSAGES = (
-    "Your video is being generated...",
-    "Still working, don't panic...",
-    "Free servers are cooking your video...",
-    "Adding motion to your prompt...",
-    "Rendering frames in the background...",
-    "Almost there, still processing...",
+    "Videonuz oluşturuluyor...",
+    "İşlem sürüyor, lütfen bekleyin...",
+    "Ücretsiz sunucular videonuzu hazırlıyor...",
+    "İsteminize hareket ekleniyor...",
+    "Kareler arka planda işleniyor...",
+    "Neredeyse bitti, işlem devam ediyor...",
 )
 
 
@@ -91,8 +91,8 @@ async def genvid_handler(client: Client, message: Message):
 
     if not prompt and not file_id:
         return await message.reply_text(
-            "Usage: /genvid [prompt]\n"
-            "You can also reply to an image with /genvid [motion prompt]."
+            "Kullanım: /genvid [istem]\n"
+            "Bir görsele /genvid [hareket istemi] ile yanıt da verebilirsiniz."
         )
 
     if not prompt and file_id:
@@ -100,10 +100,10 @@ async def genvid_handler(client: Client, message: Message):
 
     if prompt and len(prompt) > 1000:
         return await message.reply_text(
-            "Prompt is too long. Please keep it under 1000 characters."
+            "İstem çok uzun. Lütfen 1000 karakterin altında tutun."
         )
 
-    status = await message.reply_text("Preparing your video request...")
+    status = await message.reply_text("Video isteğiniz hazırlanıyor...")
     input_path = None
     output_path = None
     status_task = None
@@ -161,7 +161,7 @@ async def genvid_handler(client: Client, message: Message):
 
         stop_status_updates.set()
         try:
-            await status.edit("Uploading your video...")
+            await status.edit("Videonuz yükleniyor...")
         except Exception:
             pass
         await client.send_chat_action(message.chat.id, ChatAction.UPLOAD_VIDEO)
@@ -171,19 +171,19 @@ async def genvid_handler(client: Client, message: Message):
 
         await message.reply_video(
             video=output_path,
-            caption=f"Prompt: {display_prompt}",
+            caption=f"İstem: {display_prompt}",
             supports_streaming=True,
         )
         await status.delete()
     except FreeAIError:
         stop_status_updates.set()
         await status.edit(
-            "Free video servers are busy right now.\n"
-            "Please try again after a little while."
+            "Ücretsiz video sunucuları şu anda meşgul.\n"
+            "Lütfen biraz sonra tekrar deneyin."
         )
     except Exception as exc:
         stop_status_updates.set()
-        await status.edit(f"Error: {exc}")
+        await status.edit(f"Hata: {exc}")
     finally:
         stop_status_updates.set()
         if status_task:

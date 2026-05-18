@@ -19,26 +19,26 @@ async def remove_media(_, message: Message):
     replied = message.reply_to_message
 
     if not (replied and replied.video):
-        return await message.reply_text("Please reply to a video message.")
+        return await message.reply_text("Lütfen bir video mesajına yanıt verin.")
     if len(message.command) < 2:
         return await message.reply_text(
-            "Use `/remove audio` or `/remove video`.",
+            "`/remove audio` veya `/remove video` kullanın.",
             quote=True,
         )
 
     if replied.video.file_size > MAX_SIZE_BYTES:
         return await message.reply_text(
-            f"File is too large ({replied.video.file_size // (1024 * 1024)} MB).\n"
-            f"Maximum allowed size is {MAX_SIZE_MB} MB."
+            f"Dosya çok büyük ({replied.video.file_size // (1024 * 1024)} MB).\n"
+            f"İzin verilen en büyük boyut {MAX_SIZE_MB} MB."
         )
 
     command = message.command[1].lower()
     if command not in {"audio", "video"}:
         return await message.reply_text(
-            "Invalid command. Use `/remove audio` or `/remove video`."
+            "Geçersiz komut. `/remove audio` veya `/remove video` kullanın."
         )
 
-    processing_msg = await message.reply_text("Processing media...")
+    processing_msg = await message.reply_text("Medya işleniyor...")
 
     file_path = None
     try:
@@ -72,7 +72,7 @@ async def remove_media(_, message: Message):
                 await app.send_video(
                     message.chat.id,
                     output_video,
-                    caption="Video with audio removed.",
+                    caption="Sesi kaldırılmış video.",
                 )
 
             else:
@@ -87,11 +87,11 @@ async def remove_media(_, message: Message):
                 await app.send_audio(
                     message.chat.id,
                     output_audio,
-                    caption="Audio extracted after removing video.",
+                    caption="Videodan çıkarılan ses.",
                 )
 
     except Exception as exc:
-        await message.reply_text(f"Error: {exc}")
+        await message.reply_text(f"Hata: {exc}")
 
     finally:
         await processing_msg.delete()

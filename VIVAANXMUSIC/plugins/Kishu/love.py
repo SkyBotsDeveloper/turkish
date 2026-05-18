@@ -6,21 +6,21 @@ from VIVAANXMUSIC import app
 def get_random_message(love_percentage):
     if love_percentage <= 30:
         return random.choice([
-            "Love is in the air but needs a little spark.",
-            "A good start but there's room to grow.",
-            "It's just the beginning of something beautiful."
+            "Aşk havada ama biraz kıvılcıma ihtiyacı var.",
+            "Güzel bir başlangıç, ama gelişecek yer var.",
+            "Güzel bir şeyin sadece başlangıcı."
         ])
     elif love_percentage <= 70:
         return random.choice([
-            "A strong connection is there. Keep nurturing it.",
-            "You've got a good chance. Work on it.",
-            "Love is blossoming, keep going."
+            "Güçlü bir bağ var. Onu beslemeye devam edin.",
+            "İyi bir şansınız var. Üzerine emek verin.",
+            "Aşk filizleniyor, devam edin."
         ])
     else:
         return random.choice([
-            "Wow! It's a match made in heaven!",
-            "Perfect match! Cherish this bond.",
-            "Destined to be together. Congratulations!"
+            "Harika! Tam uyumlu bir eşleşme!",
+            "Mükemmel eşleşme! Bu bağı değerli tutun.",
+            "Birlikte olmak için yaratılmışsınız. Tebrikler!"
         ])
 
 
@@ -36,6 +36,6 @@ async def love_command(client, message):
 
         response = f"{name1}💕 + {name2}💕 = {love_percentage}%\n\n{love_message}"
     else:
-        response = "Please enter two names after /love command.\nExample: `/love Alice Bob`"
+        response = "Lütfen /love komutundan sonra iki isim yazın.\nÖrnek: `/love Ayşe Mehmet`"
 
     await app.send_message(message.chat.id, response)

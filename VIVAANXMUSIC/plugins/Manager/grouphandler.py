@@ -18,7 +18,7 @@ async def has_permission(user_id: int, chat_id: int, permission: str) -> bool:
 
 def _view_btn(msg: Message):
     try:
-        return InlineKeyboardMarkup([[InlineKeyboardButton("📝 ᴠɪᴇᴡ ᴍᴇssᴀɢᴇ", url=msg.link)]])
+        return InlineKeyboardMarkup([[InlineKeyboardButton("📝 Mesajı Gör", url=msg.link)]])
     except Exception:
         return None
 
@@ -27,55 +27,55 @@ def _view_btn(msg: Message):
 @app.on_message(filters.command("pin") & admin_filter)
 async def pin(_, message: Message):
     if not is_group(message):
-        return await message.reply_text("**ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴡᴏʀᴋs ᴏɴʟʏ ɪɴ ɢʀᴏᴜᴘs!**")
+        return await message.reply_text("**Bu komut yalnızca gruplarda çalışır!**")
 
     if not message.reply_to_message:
-        return await message.reply_text("**ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ ᴛᴏ ᴘɪɴ ɪᴛ!**")
+        return await message.reply_text("**Sabitlemek için bir mesaja yanıt verin!**")
 
     if not await has_permission(message.from_user.id, message.chat.id, "can_pin_messages"):
-        return await message.reply_text("**ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴘɪɴ ᴍᴇssᴀɢᴇs.**")
+        return await message.reply_text("**Mesaj sabitleme yetkiniz yok.**")
 
     try:
         await message.reply_to_message.pin()
         await message.reply_text(
-            f"**sᴜᴄᴄᴇssғᴜʟʟʏ ᴘɪɴɴᴇᴅ ᴍᴇssᴀɢᴇ!**\n\n**ᴄʜᴀᴛ:** {message.chat.title}\n**ᴀᴅᴍɪɴ:** {message.from_user.mention}",
+            f"**Mesaj başarıyla sabitlendi!**\n\n**Sohbet:** {message.chat.title}\n**Yönetici:** {message.from_user.mention}",
             reply_markup=_view_btn(message.reply_to_message)
         )
     except Exception as e:
-        await message.reply_text(f"**ғᴀɪʟᴇᴅ ᴛᴏ ᴘɪɴ ᴍᴇssᴀɢᴇ:**\n`{e}`")
+        await message.reply_text(f"**Mesaj sabitlenemedi:**\n`{e}`")
 
 # ------------------- Unpin Message ------------------- #
 
 @app.on_message(filters.command("unpin") & admin_filter)
 async def unpin(_, message: Message):
     if not is_group(message):
-        return await message.reply_text("**ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴡᴏʀᴋs ᴏɴʟʏ ɪɴ ɢʀᴏᴜᴘs!**")
+        return await message.reply_text("**Bu komut yalnızca gruplarda çalışır!**")
 
     if not message.reply_to_message:
-        return await message.reply_text("**ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴍᴇssᴀɢᴇ ᴛᴏ ᴜɴᴘɪɴ ɪᴛ!**")
+        return await message.reply_text("**Sabitlemeyi kaldırmak için bir mesaja yanıt verin!**")
 
     if not await has_permission(message.from_user.id, message.chat.id, "can_pin_messages"):
-        return await message.reply_text("**ʏᴏᴜ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴜɴᴘɪɴ ᴍᴇssᴀɢᴇs.**")
+        return await message.reply_text("**Mesaj sabitlemesini kaldırma yetkiniz yok.**")
 
     try:
         await message.reply_to_message.unpin()
         await message.reply_text(
-            f"**sᴜᴄᴄᴇssғᴜʟʟʏ ᴜɴᴘɪɴɴᴇᴅ ᴍᴇssᴀɢᴇ!**\n\n**ᴄʜᴀᴛ:** {message.chat.title}\n**ᴀᴅᴍɪɴ:** {message.from_user.mention}",
+            f"**Mesaj sabitlemesi başarıyla kaldırıldı!**\n\n**Sohbet:** {message.chat.title}\n**Yönetici:** {message.from_user.mention}",
             reply_markup=_view_btn(message.reply_to_message)
         )
     except Exception as e:
-        await message.reply_text(f"**ғᴀɪʟᴇᴅ ᴛᴏ ᴜɴᴘɪɴ ᴍᴇssᴀɢᴇ:**\n`{e}`")
+        await message.reply_text(f"**Mesaj sabitlemesi kaldırılamadı:**\n`{e}`")
 
 # ------------------- Set / Remove Photo, Title, Description ------------------- #
 
 @app.on_message(filters.command("setphoto") & admin_filter)
 async def set_photo(_, message: Message):
     if not is_group(message):
-        return await message.reply_text("**ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴡᴏʀᴋs ᴏɴʟʏ ɪɴ ɢʀᴏᴜᴘs!**")
+        return await message.reply_text("**Bu komut yalnızca gruplarda çalışır!**")
     if not message.reply_to_message:
-        return await message.reply_text("**ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴘʜᴏᴛᴏ ᴏʀ ᴅᴏᴄᴜᴍᴇɴᴛ.**")
+        return await message.reply_text("**Bir fotoğrafa veya görsel belgeye yanıt verin.**")
     if not await has_permission(message.from_user.id, message.chat.id, "can_change_info"):
-        return await message.reply_text("**ʏᴏᴜ ʟᴀᴄᴋ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴄʜᴀɴɢᴇ ɢʀᴏᴜᴘ ɪɴғᴏ.**")
+        return await message.reply_text("**Grup bilgisini değiştirme yetkiniz yok.**")
 
     target = message.reply_to_message
     file_id = None
@@ -87,32 +87,32 @@ async def set_photo(_, message: Message):
             file_id = target.document.file_id
 
     if not file_id:
-        return await message.reply_text("**ᴘʟᴇᴀsᴇ ʀᴇᴘʟʏ ᴡɪᴛʜ ᴀɴ ɪᴍᴀɢᴇ (ᴘʜᴏᴛᴏ ᴏʀ ɪᴍᴀɢᴇ ᴅᴏᴄᴜᴍᴇɴᴛ).**")
+        return await message.reply_text("**Lütfen bir görsele yanıt verin (fotoğraf veya görsel belge).**")
 
     try:
         await app.set_chat_photo(chat_id=message.chat.id, photo=file_id)
-        await message.reply_text(f"**ɢʀᴏᴜᴘ ᴘʜᴏᴛᴏ ᴜᴘᴅᴀᴛᴇᴅ sᴜᴄᴄᴇssғᴜʟʟʏ!**\nʙʏ {message.from_user.mention}")
+        await message.reply_text(f"**Grup fotoğrafı başarıyla güncellendi!**\n{message.from_user.mention} tarafından")
     except Exception as e:
-        await message.reply_text(f"**ғᴀɪʟᴇᴅ ᴛᴏ sᴇᴛ ᴘʜᴏᴛᴏ:**\n`{e}`")
+        await message.reply_text(f"**Fotoğraf ayarlanamadı:**\n`{e}`")
 
 @app.on_message(filters.command("removephoto") & admin_filter)
 async def remove_photo(_, message: Message):
     if not is_group(message):
-        return await message.reply_text("**ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴡᴏʀᴋs ᴏɴʟʏ ɪɴ ɢʀᴏᴜᴘs!**")
+        return await message.reply_text("**Bu komut yalnızca gruplarda çalışır!**")
     if not await has_permission(message.from_user.id, message.chat.id, "can_change_info"):
-        return await message.reply_text("**ʏᴏᴜ ʟᴀᴄᴋ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴄʜᴀɴɢᴇ ɢʀᴏᴜᴘ ɪɴғᴏ.**")
+        return await message.reply_text("**Grup bilgisini değiştirme yetkiniz yok.**")
     try:
         await app.delete_chat_photo(message.chat.id)
-        await message.reply_text(f"**ɢʀᴏᴜᴘ ᴘʜᴏᴛᴏ ʀᴇᴍᴏᴠᴇᴅ!**\nʙʏ {message.from_user.mention}")
+        await message.reply_text(f"**Grup fotoğrafı kaldırıldı!**\n{message.from_user.mention} tarafından")
     except Exception as e:
-        await message.reply_text(f"**ғᴀɪʟᴇᴅ ᴛᴏ ʀᴇᴍᴏᴠᴇ ᴘʜᴏᴛᴏ:**\n`{e}`")
+        await message.reply_text(f"**Fotoğraf kaldırılamadı:**\n`{e}`")
 
 @app.on_message(filters.command("settitle") & admin_filter)
 async def set_title(_, message: Message):
     if not is_group(message):
-        return await message.reply_text("**ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴡᴏʀᴋs ᴏɴʟʏ ɪɴ ɢʀᴏᴜᴘs!**")
+        return await message.reply_text("**Bu komut yalnızca gruplarda çalışır!**")
     if not await has_permission(message.from_user.id, message.chat.id, "can_change_info"):
-        return await message.reply_text("**ʏᴏᴜ ʟᴀᴄᴋ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴄʜᴀɴɢᴇ ɢʀᴏᴜᴘ ɪɴғᴏ.**")
+        return await message.reply_text("**Grup bilgisini değiştirme yetkiniz yok.**")
 
     title = None
     if len(message.command) > 1:
@@ -121,21 +121,21 @@ async def set_title(_, message: Message):
         title = message.reply_to_message.text.strip()
 
     if not title:
-        return await message.reply_text("**ᴘʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴀ ɴᴇᴡ ᴛɪᴛʟᴇ.**")
+        return await message.reply_text("**Lütfen yeni bir başlık girin.**")
 
     try:
         await message.chat.set_title(title)
-        await message.reply_text(f"**ɢʀᴏᴜᴘ ɴᴀᴍᴇ ᴄʜᴀɴɢᴇᴅ ᴛᴏ:** {title}\nʙʏ {message.from_user.mention}")
+        await message.reply_text(f"**Grup adı şu şekilde değiştirildi:** {title}\n{message.from_user.mention} tarafından")
     except Exception as e:
-        await message.reply_text(f"**ғᴀɪʟᴇᴅ ᴛᴏ sᴇᴛ ᴛɪᴛʟᴇ:**\n`{e}`")
+        await message.reply_text(f"**Başlık ayarlanamadı:**\n`{e}`")
 
 
 @app.on_message(filters.command("setdiscription") & admin_filter)
 async def set_description(_, message: Message):
     if not is_group(message):
-        return await message.reply_text("**ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴡᴏʀᴋs ᴏɴʟʏ ɪɴ ɢʀᴏᴜᴘs!**")
+        return await message.reply_text("**Bu komut yalnızca gruplarda çalışır!**")
     if not await has_permission(message.from_user.id, message.chat.id, "can_change_info"):
-        return await message.reply_text("**ʏᴏᴜ ʟᴀᴄᴋ ᴘᴇʀᴍɪssɪᴏɴ ᴛᴏ ᴄʜᴀɴɢᴇ ɢʀᴏᴜᴘ ɪɴғᴏ.**")
+        return await message.reply_text("**Grup bilgisini değiştirme yetkiniz yok.**")
 
     desc = None
     if len(message.command) > 1:
@@ -144,10 +144,10 @@ async def set_description(_, message: Message):
         desc = message.reply_to_message.text.strip()
 
     if not desc:
-        return await message.reply_text("**ᴘʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴀ ɴᴇᴡ ᴅᴇsᴄʀɪᴘᴛɪᴏɴ.**")
+        return await message.reply_text("**Lütfen yeni bir açıklama girin.**")
 
     try:
         await message.chat.set_description(desc)
-        await message.reply_text(f"**ɢʀᴏᴜᴘ ᴅᴇsᴄʀɪᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!**\nʙʏ {message.from_user.mention}")
+        await message.reply_text(f"**Grup açıklaması güncellendi!**\n{message.from_user.mention} tarafından")
     except Exception as e:
-        await message.reply_text(f"**ғᴀɪʟᴇᴅ ᴛᴏ sᴇᴛ ᴅᴇsᴄʀɪᴘᴛɪᴏɴ:**\n`{e}`")
+        await message.reply_text(f"**Açıklama ayarlanamadı:**\n`{e}`")

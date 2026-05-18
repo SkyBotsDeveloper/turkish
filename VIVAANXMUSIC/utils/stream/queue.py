@@ -12,7 +12,7 @@ QUEUE_LIMIT = int(getattr(config, "QUEUE_LIMIT", getenv("QUEUE_LIMIT", "10")))
 
 
 def _queue_limit_error() -> AssistantErr:
-    return AssistantErr(f"Queue limit reached. Only {QUEUE_LIMIT} tracks are allowed per chat.")
+    return AssistantErr(f"Kuyruk sınırına ulaşıldı. Sohbet başına yalnızca {QUEUE_LIMIT} parça eklenebilir.")
 
 
 def _ensure_queue_slot(chat_id) -> None:
@@ -81,7 +81,7 @@ async def put_queue_index(
             )
             duration = seconds_to_min(dur)
         except:
-            duration = "ᴜʀʟ sᴛʀᴇᴀᴍ"
+            duration = "URL yayını"
             dur = 0
     else:
         dur = 0

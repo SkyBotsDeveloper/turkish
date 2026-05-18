@@ -15,39 +15,39 @@ from VIVAANXMUSIC.utils.lyrics import close_lyrics_http_client
 from config import BANNED_USERS
 
 BOT_COMMANDS = [
-    BotCommand("start", "Start the bot"),
-    BotCommand("help", "Open help menu"),
-    BotCommand("play", "Play audio in voice chat"),
-    BotCommand("vplay", "Play video in voice chat"),
-    BotCommand("song", "Download a song"),
-    BotCommand("spotify", "Download a Spotify track as audio"),
-    BotCommand("apple", "Download an Apple Music track as audio"),
-    BotCommand("lyrics", "Search and fetch song lyrics"),
-    BotCommand("queue", "Show current queue"),
-    BotCommand("player", "Open player controls"),
-    BotCommand("autoplay", "Toggle similar-song autoplay"),
-    BotCommand("vcnotify", "Toggle VC join notifications"),
-    BotCommand("gpt", "Ask the AI assistant"),
-    BotCommand("claude", "Ask Claude-style AI"),
-    BotCommand("geminivision", "Analyze a replied image"),
-    BotCommand("editimg", "Edit a replied image with AI"),
-    BotCommand("getdraw", "Generate an AI image"),
-    BotCommand("genvid", "Generate a short AI video"),
-    BotCommand("upscale", "Enhance a replied image"),
-    BotCommand("rmbg", "Remove image background"),
-    BotCommand("weather", "Get weather info"),
-    BotCommand("insta", "Download Instagram media"),
-    BotCommand("youtube", "Download a YouTube link"),
-    BotCommand("facebook", "Download Facebook media"),
-    BotCommand("x", "Download X/Twitter media"),
-    BotCommand("snap", "Download Snapchat media"),
-    BotCommand("tiktok", "Download TikTok media"),
-    BotCommand("movie", "Search movie info"),
-    BotCommand("news", "Get latest topic news"),
-    BotCommand("encrypt", "PM-only encrypt replied content"),
-    BotCommand("decrypt", "PM-only one-time decrypt"),
-    BotCommand("settings", "Open group settings"),
-    BotCommand("ping", "Check bot status"),
+    BotCommand("start", "Botu başlat"),
+    BotCommand("help", "Yardım menüsünü aç"),
+    BotCommand("play", "Sesli sohbette müzik çal"),
+    BotCommand("vplay", "Sesli sohbette video oynat"),
+    BotCommand("song", "Şarkı indir"),
+    BotCommand("spotify", "Spotify parçasını ses olarak indir"),
+    BotCommand("apple", "Apple Music parçasını ses olarak indir"),
+    BotCommand("lyrics", "Şarkı sözü ara ve getir"),
+    BotCommand("queue", "Geçerli kuyruğu göster"),
+    BotCommand("player", "Oynatıcı kontrollerini aç"),
+    BotCommand("autoplay", "Benzer şarkı otomatik oynatmayı değiştir"),
+    BotCommand("vcnotify", "Sesli sohbet katılım bildirimlerini değiştir"),
+    BotCommand("gpt", "AI asistana sor"),
+    BotCommand("claude", "Claude tarzı AI yanıtı al"),
+    BotCommand("geminivision", "Yanıtlanan görseli analiz et"),
+    BotCommand("editimg", "Yanıtlanan görseli AI ile düzenle"),
+    BotCommand("getdraw", "AI görseli oluştur"),
+    BotCommand("genvid", "Kısa AI videosu oluştur"),
+    BotCommand("upscale", "Yanıtlanan görseli iyileştir"),
+    BotCommand("rmbg", "Görsel arka planını kaldır"),
+    BotCommand("weather", "Hava durumu bilgisi al"),
+    BotCommand("insta", "Instagram medyası indir"),
+    BotCommand("youtube", "YouTube bağlantısı indir"),
+    BotCommand("facebook", "Facebook medyası indir"),
+    BotCommand("x", "X/Twitter medyası indir"),
+    BotCommand("snap", "Snapchat medyası indir"),
+    BotCommand("tiktok", "TikTok medyası indir"),
+    BotCommand("movie", "Film bilgisi ara"),
+    BotCommand("news", "Konuyla ilgili son haberleri al"),
+    BotCommand("encrypt", "Özel mesajda yanıtlanan içeriği şifrele"),
+    BotCommand("decrypt", "Tek kullanımlık şifreyi çöz"),
+    BotCommand("settings", "Grup ayarlarını aç"),
+    BotCommand("ping", "Bot durumunu kontrol et"),
 ]
 
 
@@ -60,7 +60,7 @@ async def init():
         and not config.STRING5
     ):
         LOGGER(__name__).error(
-            "Assistant session not filled, please fill a Pyrogram session."
+            "Yardımcı oturumu doldurulmamış, lütfen Pyrogram oturumu girin."
         )
         exit()
 
@@ -87,7 +87,7 @@ async def init():
         )
     except NoActiveGroupCall:
         LOGGER("VIVAANXMUSIC").error(
-            "Please turn on the voice chat of your log group/channel.\n\nBot stopped."
+            "Lütfen log grubunuzun/kanalınızın sesli sohbetini açın.\n\nBot durduruldu."
         )
         exit()
     except Exception:
@@ -97,7 +97,7 @@ async def init():
     for all_module in ALL_MODULES:
         importlib.import_module("VIVAANXMUSIC.plugins" + all_module)
 
-    LOGGER("VIVAANXMUSIC.plugins").info("Modules loaded.")
+    LOGGER("VIVAANXMUSIC.plugins").info("Modüller yüklendi.")
     LOGGER("VIVAANXMUSIC").info(
         "\x41\x6e\x6e\x69\x65\x20\x4d\x75\x73\x69\x63\x20\x52\x6f\x62\x6f\x74\x20\x53\x74\x61\x72\x74\x65\x64\x20\x53\x75\x63\x63\x65\x73\x73\x66\x75\x6c\x6c\x79\x2e\x2e\x2e"
     )
@@ -115,7 +115,7 @@ async def init():
     await close_lyrics_http_client()
     await app.stop()
     await userbot.stop()
-    LOGGER("VIVAANXMUSIC").info("Stopping music bot...")
+    LOGGER("VIVAANXMUSIC").info("Müzik botu durduruluyor...")
 
 
 if __name__ == "__main__":

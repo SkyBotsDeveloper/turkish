@@ -8,7 +8,6 @@ from VIVAANXMUSIC.utils.database import add_sudo, remove_sudo
 from VIVAANXMUSIC.utils.decorators.language import language
 from VIVAANXMUSIC.utils.extraction import extract_user
 
-# ─── Add Sudo ─────────────────────────────────────────────
 
 @app.on_message(filters.command(["addsudo"], prefixes=["/", "!", "."]) & filters.user(OWNER_ID))
 @language
@@ -27,7 +26,6 @@ async def add_sudo_user(client, message: Message, _):
 
     await message.reply_text(_["sudo_8"])
 
-# ─── Remove Sudo ───────────────────────────────────────────
 
 @app.on_message(filters.command(["delsudo", "rmsudo"], prefixes=["/", "!", "."]) & filters.user(OWNER_ID))
 @language
@@ -46,29 +44,33 @@ async def remove_sudo_user(client, message: Message, _):
 
     await message.reply_text(_["sudo_8"])
 
-# ─── Sudo List Entry ───────────────────────────────────────
 
 @app.on_message(filters.command(["sudolist", "listsudo", "sudoers"], prefixes=["/", "!", "."]) & ~BANNED_USERS)
 async def sudoers_list(client, message: Message):
-    keyboard = [[InlineKeyboardButton("๏ ᴠɪᴇᴡ sᴜᴅᴏʟɪsᴛ ๏", callback_data="sudo_list_view")]]
+    keyboard = [[InlineKeyboardButton("Sudo listesini görüntüle", callback_data="sudo_list_view")]]
     reply_markup = InlineKeyboardMarkup(keyboard)
 
     await message.reply_video(
         video="https://files.catbox.moe/nmtmde.mp4",
-        caption="**» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.**\n\n**» ɴᴏᴛᴇ:**  ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ.",
-        reply_markup=reply_markup
+        caption=(
+            "**Sudo listesini görmek için aşağıdaki düğmeyi kullanın.**\n\n"
+            "**Not:** Bu listeyi yalnızca sudo kullanıcıları görebilir."
+        ),
+        reply_markup=reply_markup,
     )
 
-# ─── Callback: View Sudo List ──────────────────────────────
 
 @app.on_callback_query(filters.regex("^sudo_list_view$"))
 async def view_sudo_list_callback(client, callback_query: CallbackQuery):
     if callback_query.from_user.id not in SUDOERS:
-        return await callback_query.answer("ᴏɴʟʏ sᴜᴅᴏᴇʀs ᴀɴᴅ ᴏᴡɴᴇʀ ᴄᴀɴ ᴀᴄᴄᴇss ᴛʜɪs", show_alert=True)
+        return await callback_query.answer(
+            "Bu listeye yalnızca sudo kullanıcıları ve bot sahibi erişebilir.",
+            show_alert=True,
+        )
 
     owner = await app.get_users(OWNER_ID)
-    caption = f"**˹ʟɪsᴛ ᴏғ ʙᴏᴛ ᴍᴏᴅᴇʀᴀᴛᴏʀs˼**\n\n**🌹Oᴡɴᴇʀ** ➥ {owner.mention}\n\n"
-    keyboard = [[InlineKeyboardButton("๏ ᴠɪᴇᴡ ᴏᴡɴᴇʀ ๏", url=f"tg://openmessage?user_id={OWNER_ID}")]]
+    caption = f"**Bot moderatörleri listesi**\n\n**Sahip:** {owner.mention}\n\n"
+    keyboard = [[InlineKeyboardButton("Sahibi görüntüle", url=f"tg://openmessage?user_id={OWNER_ID}")]]
 
     count = 0
     for user_id in SUDOERS:
@@ -77,31 +79,40 @@ async def view_sudo_list_callback(client, callback_query: CallbackQuery):
         try:
             user = await app.get_users(user_id)
             count += 1
-            caption += f"**🎁 Sᴜᴅᴏ {count} »** {user.mention}\n"
-            keyboard.append([
-                InlineKeyboardButton(f"๏ ᴠɪᴇᴡ sᴜᴅᴏ {count} ๏", url=f"tg://openmessage?user_id={user_id}")
-            ])
+            caption += f"**Sudo {count}:** {user.mention}\n"
+            keyboard.append(
+                [
+                    InlineKeyboardButton(
+                        f"Sudo {count} görüntüle",
+                        url=f"tg://openmessage?user_id={user_id}",
+                    )
+                ]
+            )
         except Exception:
             continue
 
     if count == 0:
-        caption += "_No additional sudoers yet._"
+        caption += "_Henüz ek sudo kullanıcısı yok._"
 
-    keyboard.append([InlineKeyboardButton("๏ ʙᴀᴄᴋ ๏", callback_data="sudo_list_back")])
-    await callback_query.message.edit_caption(caption=caption, reply_markup=InlineKeyboardMarkup(keyboard))
+    keyboard.append([InlineKeyboardButton("Geri", callback_data="sudo_list_back")])
+    await callback_query.message.edit_caption(
+        caption=caption,
+        reply_markup=InlineKeyboardMarkup(keyboard),
+    )
 
-# ─── Callback: Back to List Menu ────────────────────────────
 
 @app.on_callback_query(filters.regex("^sudo_list_back$"))
 async def back_to_sudo_list_menu(client, callback_query: CallbackQuery):
-    keyboard = [[InlineKeyboardButton("๏ ᴠɪᴇᴡ sᴜᴅᴏʟɪsᴛ ๏", callback_data="sudo_list_view")]]
+    keyboard = [[InlineKeyboardButton("Sudo listesini görüntüle", callback_data="sudo_list_view")]]
     reply_markup = InlineKeyboardMarkup(keyboard)
     await callback_query.message.edit_caption(
-        caption="**» ᴄʜᴇᴄᴋ sᴜᴅᴏ ʟɪsᴛ ʙʏ ɢɪᴠᴇɴ ʙᴇʟᴏᴡ ʙᴜᴛᴛᴏɴ.**\n\n**» ɴᴏᴛᴇ:**  ᴏɴʟʏ sᴜᴅᴏ ᴜsᴇʀs ᴄᴀɴ ᴠɪᴇᴡ.",
-        reply_markup=reply_markup
+        caption=(
+            "**Sudo listesini görmek için aşağıdaki düğmeyi kullanın.**\n\n"
+            "**Not:** Bu listeyi yalnızca sudo kullanıcıları görebilir."
+        ),
+        reply_markup=reply_markup,
     )
 
-# ─── Delete All Sudo ───────────────────────────────────────
 
 @app.on_message(filters.command("delallsudo", prefixes=["/", "!", "%", ",", ".", "@", "#"]) & filters.user(OWNER_ID))
 @language
@@ -113,4 +124,4 @@ async def remove_all_sudo_users(client, message: Message, _):
                 if user_id in SUDOERS:
                     SUDOERS.remove(user_id)
                 removed_count += 1
-    await message.reply_text(f"Removed {removed_count} users from the sudo list.")
+    await message.reply_text(f"{removed_count} kullanıcı sudo listesinden kaldırıldı.")

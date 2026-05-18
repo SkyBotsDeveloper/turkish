@@ -207,7 +207,7 @@ async def play_command(
     if url:
         if not is_safe_media_url(url):
             return await mystic.edit_text(
-                "» Unsafe or invalid link rejected."
+                "» Güvensiz veya geçersiz bağlantı reddedildi."
             )
         if await YouTube.exists(url):
             if "playlist" in url:
@@ -618,10 +618,10 @@ async def play_music(client, CallbackQuery, _):
 async def anonymous_check(client, CallbackQuery):
     try:
         await CallbackQuery.answer(
-            "» ʀᴇᴠᴇʀᴛ ʙᴀᴄᴋ ᴛᴏ ᴜsᴇʀ ᴀᴄᴄᴏᴜɴᴛ :\n\n"
-            "ᴏᴘᴇɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ sᴇᴛᴛɪɴɢs.\n"
-            "-> ᴀᴅᴍɪɴɪsᴛʀᴀᴛᴏʀs\n-> ᴄʟɪᴄᴋ ᴏɴ ʏᴏᴜʀ ɴᴀᴍᴇ\n"
-            "-> ᴜɴᴄʜᴇᴄᴋ ᴀɴᴏɴʏᴍᴏᴜs ᴀᴅᴍɪɴ ᴘᴇʀᴍɪssɪᴏɴs.",
+            "» Kullanıcı hesabınıza geri dönün:\n\n"
+            "Grup ayarlarını açın.\n"
+            "-> Yöneticiler\n-> Kendi adınıza tıklayın\n"
+            "-> Anonim yönetici iznini kapatın.",
             show_alert=True,
         )
     except Exception:

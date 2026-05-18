@@ -7,7 +7,7 @@ from config import BOT_USERNAME
 
 @app.on_message(filters.command(["genpassword", "genpw"]))
 async def password(bot, message):
-    processing = await message.reply_text("Pʀᴏᴄᴇꜱꜱɪɴɢ...")
+    processing = await message.reply_text("İşleniyor...")
 
     characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*()_+"
     
@@ -21,17 +21,17 @@ async def password(bot, message):
         if length < 1:
             raise ValueError("Length must be positive.")
     except ValueError:
-        return await processing.edit_text("Please enter a valid positive number for the password length.")
+        return await processing.edit_text("Parola uzunluğu için geçerli pozitif bir sayı girin.")
 
     generated_password = "".join(random.choices(characters, k=length))
 
     reply_text = (
-        f"<b>Lɪᴍɪᴛ:</b> {length}\n"
-        f"<b>Pᴀꜱꜱᴡᴏʀᴅ:</b> <code>{generated_password}</code>"
+        f"<b>Uzunluk:</b> {length}\n"
+        f"<b>Parola:</b> <code>{generated_password}</code>"
     )
 
     buttons = InlineKeyboardMarkup([
-        [InlineKeyboardButton("𝗔𝗗𝗗 𝗠𝗘", url=f"https://t.me/{BOT_USERNAME}?startgroup=true")]
+        [InlineKeyboardButton("Beni Ekle", url=f"https://t.me/{BOT_USERNAME}?startgroup=true")]
     ])
 
     await processing.edit_text(reply_text, reply_markup=buttons, parse_mode=enums.ParseMode.HTML)

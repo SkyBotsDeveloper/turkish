@@ -15,15 +15,15 @@ async def groupdata_handler(client, message: Message):
     try:
         member = await client.get_chat_member(message.chat.id, message.from_user.id)
         if member.status not in (enums.ChatMemberStatus.ADMINISTRATOR, enums.ChatMemberStatus.OWNER):
-            warn = await message.reply_text("🚫 ONLY ADMINS CAN USE THIS!")
+            warn = await message.reply_text("🚫 BUNU YALNIZCA YÖNETİCİLER KULLANABİLİR!")
             await sleep(5)
             return await warn.delete()
     except Exception:
-        warn = await message.reply_text("🚫 Admin check failed.")
+        warn = await message.reply_text("🚫 Yönetici kontrolü başarısız oldu.")
         await sleep(5)
         return await warn.delete()
 
-    status = await message.reply_text("🔍 Gathering group stats...")
+    status = await message.reply_text("🔍 Grup istatistikleri toplanıyor...")
 
     try:
         total_members = await client.get_chat_members_count(message.chat.id)
@@ -81,24 +81,24 @@ async def groupdata_handler(client, message: Message):
     end_time = time.perf_counter()
     took = f"{end_time - start_time:.2f}"
     now = datetime.now().strftime("%d %b %Y • %H:%M")
-    title = message.chat.title or "This Group"
+    title = message.chat.title or "Bu Grup"
 
     text = (
-        f"<b>📊 Group Data Report</b>\n"
+        f"<b>📊 Grup Veri Raporu</b>\n"
         f"<i>{now}</i>\n"
         f"────────────────────────\n"
-        f"<b>🧩 Group</b>: {title}\n"
-        f"<b>👥 Members</b>: <code>{total_members:,}</code>\n"
+        f"<b>🧩 Grup</b>: {title}\n"
+        f"<b>👥 Üyeler</b>: <code>{total_members:,}</code>\n"
         f"────────────────────────\n"
-        f"<b>👮 Admins</b>: <code>{stats['admins']:,}</code>\n"
-        f"<b>🤖 Bots</b>: <code>{stats['bots']:,}</code>\n"
-        f"<b>🧟 Zombies</b>: <code>{stats['deleted']:,}</code>\n"
-        f"<b>🚫 Banned</b>: <code>{stats['banned']:,}</code>\n"
+        f"<b>👮 Yöneticiler</b>: <code>{stats['admins']:,}</code>\n"
+        f"<b>🤖 Botlar</b>: <code>{stats['bots']:,}</code>\n"
+        f"<b>🧟 Silinmiş hesaplar</b>: <code>{stats['deleted']:,}</code>\n"
+        f"<b>🚫 Yasaklı</b>: <code>{stats['banned']:,}</code>\n"
         f"<b>🎁 Premium</b>: <code>{stats['premium']:,}</code>\n"
-        f"<b>🔒 Restricted</b>: <code>{stats['restricted']:,}</code>\n"
-        f"<b>👻 Fake</b>: <code>{stats['fake']:,}</code>\n"
+        f"<b>🔒 Kısıtlı</b>: <code>{stats['restricted']:,}</code>\n"
+        f"<b>👻 Sahte</b>: <code>{stats['fake']:,}</code>\n"
         f"────────────────────────\n"
-        f"<b>⏱ Time taken</b>: <code>{took}s</code>"
+        f"<b>⏱ Geçen süre</b>: <code>{took}s</code>"
     )
 
     await status.edit(

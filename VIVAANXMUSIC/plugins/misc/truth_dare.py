@@ -14,16 +14,16 @@ async def get_truth(client: Client, message: Message):
         async with httpx.AsyncClient(timeout=10.0) as http:
             res = await http.get(TRUTH_API)
         if res.status_code == 200:
-            question = res.json().get("question", "No question found.")
+            question = res.json().get("question", "Soru bulunamadı.")
             await message.reply_text(
-                f"🔎 **Truth:**\n\n{question}",
+                f"🔎 **Doğruluk:**\n\n{question}",
                 parse_mode=ParseMode.MARKDOWN
             )
         else:
-            await message.reply_text("❌ Failed to fetch a truth question.")
+            await message.reply_text("❌ Doğruluk sorusu alınamadı.")
     except Exception as e:
         print(f"Truth error: {e}")
-        await message.reply_text("⚠️ Error occurred while fetching a truth question.")
+        await message.reply_text("⚠️ Doğruluk sorusu alınırken hata oluştu.")
 
 
 @app.on_message(filters.command("dare"))
@@ -32,13 +32,13 @@ async def get_dare(client: Client, message: Message):
         async with httpx.AsyncClient(timeout=10.0) as http:
             res = await http.get(DARE_API)
         if res.status_code == 200:
-            question = res.json().get("question", "No question found.")
+            question = res.json().get("question", "Soru bulunamadı.")
             await message.reply_text(
-                f"🎯 **Dare:**\n\n{question}",
+                f"🎯 **Cesaret:**\n\n{question}",
                 parse_mode=ParseMode.MARKDOWN
             )
         else:
-            await message.reply_text("❌ Failed to fetch a dare question.")
+            await message.reply_text("❌ Cesaret sorusu alınamadı.")
     except Exception as e:
         print(f"Dare error: {e}")
-        await message.reply_text("⚠️ Error occurred while fetching a dare question.")
+        await message.reply_text("⚠️ Cesaret sorusu alınırken hata oluştu.")

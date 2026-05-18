@@ -398,7 +398,7 @@ async def _handle_platform_song_request(message: Message, lang, platform_name: s
     mystic = await message.reply_text(lang["play_1"])
     query, _is_url = await _get_song_query(message)
     if not query:
-        return await mystic.edit_text(f"Usage: /{platform_name} [link]")
+        return await mystic.edit_text(f"Kullanım: /{platform_name} [bağlantı]")
 
     try:
         resolved_query = await _resolve_link_query(query)
@@ -406,7 +406,7 @@ async def _handle_platform_song_request(message: Message, lang, platform_name: s
         resolved_query = None
 
     if not resolved_query:
-        return await mystic.edit_text(f"Could not read that {platform_name} link.")
+        return await mystic.edit_text(f"Bu {platform_name} bağlantısı okunamadı.")
 
     try:
         title, dur_min, dur_sec, _thumb, vidid = await YouTube.details(resolved_query)
@@ -513,13 +513,13 @@ async def song_helper_cb(client, cq, lang):
         for f in formats:
             if "audio" not in f.get("format", "") or not f.get("filesize"):
                 continue
-            label = (f.get("format_note") or "").title() or "Audio"
+            label = (f.get("format_note") or "").title() or "Ses"
             if label in seen:
                 continue
             seen.add(label)
             kb.row(
                 InlineKeyboardButton(
-                    text=f"{label} • {convert_bytes(f['filesize'])}",
+                    text=f"{label} - {convert_bytes(f['filesize'])}",
                     callback_data=f"song_download {stype}|{f['format_id']}|{vidid}",
                 )
             )
@@ -536,7 +536,7 @@ async def song_helper_cb(client, cq, lang):
             res = note or f.get("format", "").split("-")[-1].strip() or str(fmt_id)
             kb.row(
                 InlineKeyboardButton(
-                    text=f"{res} • {convert_bytes(f['filesize'])}",
+                    text=f"{res} - {convert_bytes(f['filesize'])}",
                     callback_data=f"song_download {stype}|{f['format_id']}|{vidid}",
                 )
             )
@@ -553,7 +553,7 @@ async def song_helper_cb(client, cq, lang):
 @languageCB
 async def song_download_cb(client, cq, lang):
     try:
-        await cq.answer("Downloading…")
+        await cq.answer("İndiriliyor...")
     except Exception:
         pass
 
@@ -566,7 +566,7 @@ async def song_download_cb(client, cq, lang):
     file_path = None
     try:
         info, _ = await YouTube.track(yturl)
-        raw_title = info.get("title") or "Song"
+        raw_title = info.get("title") or "Şarkı"
         title = re.sub(r"\s+", " ", re.sub(r"[^\w\s\-\.\(\)\[\]]+", " ", raw_title)).strip()[:200]
         duration_sec = time_to_seconds(info.get("duration_min")) if info.get("duration_min") else None
 

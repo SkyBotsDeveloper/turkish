@@ -16,25 +16,25 @@ from VIVAANXMUSIC.utils.database import (
 )
 
 
-PM_ONLY_MESSAGE = "This feature only works in PM. Open my DM and use it there."
+PM_ONLY_MESSAGE = "Bu özellik yalnızca özel mesajda çalışır. DM'imi açıp orada kullanın."
 
 CODE_WORDS = (
-    "nova",
-    "river",
-    "pixel",
-    "storm",
-    "shadow",
-    "orbit",
-    "ember",
-    "crystal",
-    "falcon",
-    "cipher",
-    "lotus",
-    "matrix",
-    "silver",
-    "quantum",
-    "rocket",
-    "echo",
+    "deniz",
+    "nehir",
+    "yildiz",
+    "gunes",
+    "golge",
+    "bulut",
+    "kristal",
+    "anahtar",
+    "ay",
+    "kilit",
+    "lale",
+    "simge",
+    "gumus",
+    "kuzey",
+    "roket",
+    "ses",
 )
 
 
@@ -81,7 +81,7 @@ async def encrypt_message(client, message: Message):
     replied = message.reply_to_message
     if not replied:
         return await message.reply_text(
-            "Reply to any message, photo, video, sticker, audio, or file with /encrypt."
+            "/encrypt ile herhangi bir mesaj, fotoğraf, video, çıkartma, ses veya dosyaya yanıt verin."
         )
 
     code = await _new_vault_code()
@@ -93,8 +93,8 @@ async def encrypt_message(client, message: Message):
         )
     except Exception as exc:
         return await message.reply_text(
-            "Could not encrypt this content. Make sure the bot can access LOGGER_ID "
-            f"and this message is copyable.\nError: <code>{type(exc).__name__}</code>"
+            "Bu içerik şifrelenemedi. Botun LOGGER_ID'ye erişebildiğinden "
+            f"ve mesajın kopyalanabilir olduğundan emin olun.\nHata: <code>{type(exc).__name__}</code>"
         )
 
     await save_vault_message(
@@ -110,11 +110,11 @@ async def encrypt_message(client, message: Message):
     )
 
     await message.reply_text(
-        "Encrypted successfully.\n\n"
-        f"Code: <code>{code}</code>\n"
-        f"Decrypt: <code>/decrypt {code}</code>\n\n"
-        "Note: This is a one-time decrypt code. After one successful decrypt, "
-        "the saved content will be deleted."
+        "Başarıyla şifrelendi.\n\n"
+        f"Kod: <code>{code}</code>\n"
+        f"Çözmek için: <code>/decrypt {code}</code>\n\n"
+        "Not: Bu tek kullanımlık bir çözme kodudur. Başarılı bir çözmeden sonra "
+        "kaydedilen içerik silinir."
     )
 
 
@@ -124,12 +124,12 @@ async def decrypt_message(client, message: Message):
         return await message.reply_text(PM_ONLY_MESSAGE)
 
     if len(message.command) < 2:
-        return await message.reply_text("Usage: <code>/decrypt code</code>")
+        return await message.reply_text("Kullanım: <code>/decrypt kod</code>")
 
     code = _normalize_code(message.text.split(None, 1)[1])
     data = await get_vault_message(code)
     if not data:
-        return await message.reply_text("Invalid or expired code.")
+        return await message.reply_text("Geçersiz veya süresi dolmuş kod.")
 
     try:
         await client.copy_message(
@@ -141,10 +141,10 @@ async def decrypt_message(client, message: Message):
         )
     except MessageIdInvalid:
         await delete_vault_message(code)
-        return await message.reply_text("Stored content is no longer available.")
+        return await message.reply_text("Kaydedilen içerik artık kullanılamıyor.")
     except RPCError as exc:
         return await message.reply_text(
-            f"Could not decrypt this content.\nError: <code>{type(exc).__name__}</code>"
+            f"Bu içerik çözülemedi.\nHata: <code>{type(exc).__name__}</code>"
         )
 
     await _cleanup_vault_content(client, code, data)

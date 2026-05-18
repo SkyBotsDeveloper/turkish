@@ -1,11 +1,17 @@
 from pyrogram import filters
 from pyrogram.types import Message
+
 from VIVAANXMUSIC import app
 from VIVAANXMUSIC.mongo.pretenderdb import (
-    impo_off, impo_on, check_pretender,
-    add_userdata, get_userdata, usr_data
+    add_userdata,
+    check_pretender,
+    get_userdata,
+    impo_off,
+    impo_on,
+    usr_data,
 )
 from VIVAANXMUSIC.utils.admin_filters import admin_filter
+
 
 @app.on_message(filters.group & ~filters.bot & ~filters.via_bot, group=69)
 async def chk_usr(_, message: Message):
@@ -18,7 +24,9 @@ async def chk_usr(_, message: Message):
             message.from_user.first_name,
             message.from_user.last_name,
         )
-    usernamebefore, first_name, lastname_before = await get_userdata(message.from_user.id)
+    usernamebefore, first_name, lastname_before = await get_userdata(
+        message.from_user.id
+    )
     msg = ""
     if (
         usernamebefore != message.from_user.username
@@ -26,25 +34,25 @@ async def chk_usr(_, message: Message):
         or lastname_before != message.from_user.last_name
     ):
         msg += f"""
-**🔓 ᴘʀᴇᴛᴇɴᴅᴇʀ ᴅᴇᴛᴇᴄᴛᴇᴅ 🔓**
-━━━━━━━━━━━━━━━  
-**🍊 ɴᴀᴍᴇ** : {message.from_user.mention}
-**🍅 ᴜsᴇʀ ɪᴅ** : {message.from_user.id}
-━━━━━━━━━━━━━━━  \n
+**Taklitçi kullanıcı algılandı**
+━━━━━━━━━━━━━━━
+**Ad:** {message.from_user.mention}
+**Kullanıcı ID:** {message.from_user.id}
+━━━━━━━━━━━━━━━
 """
     if usernamebefore != message.from_user.username:
-        usernamebefore = f"@{usernamebefore}" if usernamebefore else "NO USERNAME"
+        usernamebefore = f"@{usernamebefore}" if usernamebefore else "KULLANICI ADI YOK"
         usernameafter = (
             f"@{message.from_user.username}"
             if message.from_user.username
-            else "NO USERNAME"
+            else "KULLANICI ADI YOK"
         )
         msg += """
-**🐻‍❄️ ᴄʜᴀɴɢᴇᴅ ᴜsᴇʀɴᴀᴍᴇ 🐻‍❄️**
-━━━━━━━━━━━━━━━  
-**🎭 ғʀᴏᴍ** : {bef}
-**🍜 ᴛᴏ** : {aft}
-━━━━━━━━━━━━━━━  \n
+**Kullanıcı adı değişti**
+━━━━━━━━━━━━━━━
+**Önce:** {bef}
+**Sonra:** {aft}
+━━━━━━━━━━━━━━━
 """.format(bef=usernamebefore, aft=usernameafter)
         await add_userdata(
             message.from_user.id,
@@ -54,11 +62,11 @@ async def chk_usr(_, message: Message):
         )
     if first_name != message.from_user.first_name:
         msg += """
-**🪧 ᴄʜᴀɴɢᴇs ғɪʀsᴛ ɴᴀᴍᴇ 🪧**
-━━━━━━━━━━━━━━━  
-**🔐 ғʀᴏᴍ** : {bef}
-**🍓 ᴛᴏ** : {aft}
-━━━━━━━━━━━━━━━  \n
+**Ad değişti**
+━━━━━━━━━━━━━━━
+**Önce:** {bef}
+**Sonra:** {aft}
+━━━━━━━━━━━━━━━
 """.format(
             bef=first_name, aft=message.from_user.first_name
         )
@@ -69,14 +77,14 @@ async def chk_usr(_, message: Message):
             message.from_user.last_name,
         )
     if lastname_before != message.from_user.last_name:
-        lastname_before = lastname_before or "NO LAST NAME"
-        lastname_after = message.from_user.last_name or "NO LAST NAME"
+        lastname_before = lastname_before or "SOYADI YOK"
+        lastname_after = message.from_user.last_name or "SOYADI YOK"
         msg += """
-**🪧 ᴄʜᴀɴɢᴇs ʟᴀsᴛ ɴᴀᴍᴇ 🪧**
-━━━━━━━━━━━━━━━  
-**🚏ғʀᴏᴍ** : {bef}
-**🍕 ᴛᴏ** : {aft}
-━━━━━━━━━━━━━━━  \n
+**Soyadı değişti**
+━━━━━━━━━━━━━━━
+**Önce:** {bef}
+**Sonra:** {aft}
+━━━━━━━━━━━━━━━
 """.format(
             bef=lastname_before, aft=lastname_after
         )
@@ -90,23 +98,37 @@ async def chk_usr(_, message: Message):
         await message.reply_photo("https://files.catbox.moe/22oahi.jpg", caption=msg)
 
 
-@app.on_message(filters.group & filters.command("imposter") & ~filters.bot & ~filters.via_bot & admin_filter)
+@app.on_message(
+    filters.group
+    & filters.command("imposter")
+    & ~filters.bot
+    & ~filters.via_bot
+    & admin_filter
+)
 async def set_mataa(_, message: Message):
     if len(message.command) == 1:
-        return await message.reply("ᴅᴇᴛᴇᴄᴛ ᴘʀᴇᴛᴇɴᴅᴇʀ ᴜsᴇʀs **ᴜsᴀɢᴇ:** `/imposter enable|disable`")
+        return await message.reply(
+            "Taklitçi kullanıcı algılaması. **Kullanım:** `/imposter enable|disable`"
+        )
     if message.command[1] == "enable":
         cekset = await impo_on(message.chat.id)
         if cekset:
-            await message.reply("**ᴘʀᴇᴛᴇɴᴅᴇʀ ᴍᴏᴅᴇ ɪs ᴀʟʀᴇᴀᴅʏ ᴇɴᴀʙʟᴇᴅ.**")
+            await message.reply("**Taklitçi modu zaten açık.**")
         else:
             await impo_on(message.chat.id)
-            await message.reply(f"**sᴜᴄᴄᴇssғᴜʟʟʏ ᴇɴᴀʙʟᴇᴅ ᴘʀᴇᴛᴇɴᴅᴇʀ ᴍᴏᴅᴇ ғᴏʀ** {message.chat.title}")
+            await message.reply(
+                f"**Taklitçi modu başarıyla açıldı:** {message.chat.title}"
+            )
     elif message.command[1] == "disable":
         cekset = await impo_off(message.chat.id)
         if not cekset:
-            await message.reply("**ᴘʀᴇᴛᴇɴᴅᴇʀ ᴍᴏᴅᴇ ɪs ᴀʟʀᴇᴀᴅʏ ᴅɪsᴀʙʟᴇᴅ.**")
+            await message.reply("**Taklitçi modu zaten kapalı.**")
         else:
             await impo_off(message.chat.id)
-            await message.reply(f"**sᴜᴄᴄᴇssғᴜʟʟʏ ᴅɪsᴀʙʟᴇᴅ ᴘʀᴇᴛᴇɴᴅᴇʀ ᴍᴏᴅᴇ ғᴏʀ** {message.chat.title}")
+            await message.reply(
+                f"**Taklitçi modu başarıyla kapatıldı:** {message.chat.title}"
+            )
     else:
-        await message.reply("**ᴅᴇᴛᴇᴄᴛ ᴘʀᴇᴛᴇɴᴅᴇʀ ᴜsᴇʀs ᴜsᴀɢᴇ : ᴘʀᴇᴛᴇɴᴅᴇʀ ᴏɴ|ᴏғғ**")
+        await message.reply(
+            "**Taklitçi kullanıcı algılaması kullanımı: `/imposter enable|disable`**"
+        )

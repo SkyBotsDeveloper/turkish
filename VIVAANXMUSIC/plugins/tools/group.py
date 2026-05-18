@@ -36,30 +36,30 @@ async def _delayed_vc_notify_bootstrap(chat_id: int):
 @app.on_message(filters.video_chat_started & filters.group)
 async def on_voice_chat_started(_, message: Message):
     asyncio.create_task(_delayed_vc_notify_bootstrap(message.chat.id))
-    await _safe_reply_text(message, "Voice chat has started.")
+    await _safe_reply_text(message, "Sesli sohbet başladı.")
 
 
 @app.on_message(filters.video_chat_ended & filters.group)
 async def on_voice_chat_ended(_, message: Message):
     await JARVIS.stop_vc_join_notifier(message.chat.id)
-    await _safe_reply_text(message, "Voice chat ended.")
+    await _safe_reply_text(message, "Sesli sohbet sona erdi.")
 
 
 @app.on_message(filters.video_chat_members_invited & filters.group)
 async def on_voice_chat_members_invited(_, message: Message):
-    inviter = "Someone"
+    inviter = "Birisi"
     if message.from_user:
         try:
             inviter = message.from_user.mention(message.from_user.first_name)
         except Exception:
-            inviter = message.from_user.first_name or "Someone"
+            inviter = message.from_user.first_name or "Birisi"
 
     invited = []
     vcmi = getattr(message, "video_chat_members_invited", None)
     users = getattr(vcmi, "users", []) if vcmi else []
     for user in users:
         try:
-            name = user.first_name or "User"
+            name = user.first_name or "Kullanıcı"
             invited.append(f"[{name}](tg://user?id={user.id})")
         except Exception:
             continue
@@ -67,13 +67,13 @@ async def on_voice_chat_members_invited(_, message: Message):
     if invited:
         await _safe_reply_text(
             message,
-            f"{inviter} invited {', '.join(invited)} to the voice chat.",
+            f"{inviter}, {', '.join(invited)} kişisini sesli sohbete davet etti.",
         )
 
 
 @app.on_message(filters.command("leavegroup") & filters.user(OWNER_ID) & filters.group)
 async def leave_group(_, message: Message):
-    await _safe_reply_text(message, "Leaving this group...")
+    await _safe_reply_text(message, "Bu gruptan ayrılıyorum...")
     try:
         await app.leave_chat(chat_id=message.chat.id, delete=True)
     except (ChatWriteForbidden, Forbidden, ChannelPrivate):

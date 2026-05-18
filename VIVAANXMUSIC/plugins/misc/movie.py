@@ -31,7 +31,7 @@ async def _tmdb_get_json(client: httpx.AsyncClient, path: str, params: dict) -> 
 
 
 def _escape(text) -> str:
-    return html.escape(str(text)) if text not in (None, "") else "N/A"
+    return html.escape(str(text)) if text not in (None, "") else "Yok"
 
 
 async def get_movie_info(query: str) -> str:
@@ -43,7 +43,7 @@ async def get_movie_info(query: str) -> str:
         )
 
         if not search_data.get("results"):
-            return "Movie not found."
+            return "Film bulunamadı."
 
         movie = search_data["results"][0]
         details_data = await _tmdb_get_json(
@@ -53,23 +53,23 @@ async def get_movie_info(query: str) -> str:
         )
 
     credits = details_data.get("credits") or {}
-    actors = ", ".join(actor["name"] for actor in credits.get("cast", [])[:5]) or "N/A"
-    genres = ", ".join(item["name"] for item in details_data.get("genres", [])[:3]) or "N/A"
+    actors = ", ".join(actor["name"] for actor in credits.get("cast", [])[:5]) or "Yok"
+    genres = ", ".join(item["name"] for item in details_data.get("genres", [])[:3]) or "Yok"
 
     revenue = details_data.get("revenue") or 0
-    revenue_str = f"${revenue:,}" if revenue else "Not Available"
+    revenue_str = f"${revenue:,}" if revenue else "Kullanılamıyor"
     runtime = details_data.get("runtime")
-    runtime_str = f"{runtime} min" if runtime else "N/A"
+    runtime_str = f"{runtime} dk" if runtime else "Yok"
 
     return (
-        f"🎬 <b>Title:</b> {_escape(details_data.get('title') or movie.get('title'))}\n"
-        f"📅 <b>Release Date:</b> {_escape(details_data.get('release_date') or movie.get('release_date'))}\n"
-        f"⭐ <b>Rating:</b> {_escape(details_data.get('vote_average'))}/10\n"
-        f"🎭 <b>Top Cast:</b> {_escape(actors)}\n"
-        f"🎞 <b>Genres:</b> {_escape(genres)}\n"
-        f"⏱ <b>Runtime:</b> {_escape(runtime_str)}\n"
-        f"💰 <b>Box Office:</b> {_escape(revenue_str)}\n\n"
-        f"📝 <b>Overview:</b>\n{_escape(details_data.get('overview') or movie.get('overview'))}"
+        f"🎬 <b>Başlık:</b> {_escape(details_data.get('title') or movie.get('title'))}\n"
+        f"📅 <b>Yayın tarihi:</b> {_escape(details_data.get('release_date') or movie.get('release_date'))}\n"
+        f"⭐ <b>Puan:</b> {_escape(details_data.get('vote_average'))}/10\n"
+        f"🎭 <b>Öne çıkan oyuncular:</b> {_escape(actors)}\n"
+        f"🎞 <b>Türler:</b> {_escape(genres)}\n"
+        f"⏱ <b>Süre:</b> {_escape(runtime_str)}\n"
+        f"💰 <b>Gişe:</b> {_escape(revenue_str)}\n\n"
+        f"📝 <b>Özet:</b>\n{_escape(details_data.get('overview') or movie.get('overview'))}"
     )
 
 
@@ -77,15 +77,15 @@ async def get_movie_info(query: str) -> str:
 async def movie_command(client: Client, message: Message):
     if len(message.command) < 2:
         return await message.reply_text(
-            "Please provide a movie name.\n\nExample: `/movie Inception`",
+            "Lütfen bir film adı girin.\n\nÖrnek: `/movie Inception`",
             parse_mode=ParseMode.MARKDOWN,
         )
 
     movie_name = " ".join(message.command[1:])
-    status = await message.reply_text("Searching for the movie...")
+    status = await message.reply_text("Film aranıyor...")
 
     try:
         info = await get_movie_info(movie_name)
         await status.edit_text(info, parse_mode=ParseMode.HTML, disable_web_page_preview=True)
     except httpx.HTTPError:
-        await status.edit_text("Failed to fetch movie information.")
+        await status.edit_text("Film bilgisi alınamadı.")

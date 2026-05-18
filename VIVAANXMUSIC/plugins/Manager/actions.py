@@ -36,32 +36,42 @@ from VIVAANXMUSIC.utils.permissions import extract_user_and_reason, mention, par
 _DEF_MUTE_PERMS = ChatPermissions()
 
 _USAGES = {
-    "ban":    "/ban @user [reason] — or reply with /ban [reason]",
-    "unban":  "/unban @user [reason] — or reply with /unban [reason]",
-    "mute":   "/mute @user [reason] — or reply with /mute [reason]",
-    "unmute": "/unmute @user [reason] — or reply with /unmute [reason]",
-    "tmute":  "/tmute @user <time> [reason] — or reply with /tmute <time> [reason]",
-    "kick":   "/kick @user [reason] — or reply with /kick [reason]",
-    "dban":   "Reply to a user's message with /dban [reason]",
-    "sban":   "/sban @user — or reply with /sban",
-    "tban":   "/tban @user <time> [reason] — or reply with /tban <time> [reason]",
-    "kickme": "/kickme — kick yourself from the group",
+    "ban":    "/ban @kullanıcı [sebep] — veya /ban [sebep] ile yanıt verin",
+    "unban":  "/unban @kullanıcı [sebep] — veya /unban [sebep] ile yanıt verin",
+    "mute":   "/mute @kullanıcı [sebep] — veya /mute [sebep] ile yanıt verin",
+    "unmute": "/unmute @kullanıcı [sebep] — veya /unmute [sebep] ile yanıt verin",
+    "tmute":  "/tmute @kullanıcı <süre> [sebep] — veya /tmute <süre> [sebep] ile yanıt verin",
+    "kick":   "/kick @kullanıcı [sebep] — veya /kick [sebep] ile yanıt verin",
+    "dban":   "Bir kullanıcının mesajına /dban [sebep] ile yanıt verin",
+    "sban":   "/sban @kullanıcı — veya /sban ile yanıt verin",
+    "tban":   "/tban @kullanıcı <süre> [sebep] — veya /tban <süre> [sebep] ile yanıt verin",
+    "kickme": "/kickme — kendinizi gruptan attırın",
 }
 
 def _usage(cmd: str) -> str:
-    return _USAGES.get(cmd, "Invalid usage.")
+    return _USAGES.get(cmd, "Geçersiz kullanım.")
+
+
+_ACTION_NAMES = {
+    "Ban": "Yasaklama",
+    "Unban": "Yasak kaldırma",
+    "Mute": "Susturma",
+    "Unmute": "Susturma kaldırma",
+    "Kick": "Atma",
+}
 
 def _format_success(action: str, msg: Message, uid: int, name: str, reason: Optional[str]) -> str:
     chat = msg.chat.title
     user_m  = mention(uid, name)
     admin_m = mention(msg.from_user.id, msg.from_user.first_name)
+    action_text = _ACTION_NAMES.get(action, action)
     text = (
-        f"» {action} ᴀ ᴜsᴇʀ ɪɴ {chat}\n"
-        f" ᴜsᴇʀ  : {user_m}\n"
-        f" ᴀᴅᴍɪɴ : {admin_m}"
+        f"» {chat} içinde kullanıcı işlemi: {action_text}\n"
+        f" Kullanıcı : {user_m}\n"
+        f" Yönetici : {admin_m}"
     )
     if reason:
-        text += f"\nReason: {reason}"
+        text += f"\nSebep: {reason}"
     return text
 
 async def _get_member_safe(client, chat_id: int, user_id: int):
@@ -92,18 +102,18 @@ async def ban_cmd(client, message: Message):
 
     target = await _get_member_safe(client, message.chat.id, uid)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("I cannot ban an admin or the group owner.")
+        return await message.reply_text("Bir yöneticiyi veya grup sahibini yasaklayamam.")
 
     if target and target.status == enums.ChatMemberStatus.BANNED:
-        return await message.reply_text("User is already banned.")
+        return await message.reply_text("Kullanıcı zaten yasaklı.")
 
     try:
         await client.ban_chat_member(message.chat.id, uid)
         await message.reply_text(_format_success("Ban", message, uid, name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need ban permissions.")
+        await message.reply_text("Yasaklama yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot ban an admin.")
+        await message.reply_text("Bir yöneticiyi yasaklayamam.")
 
 # ────────────────────────────────────────────────────────────
 # /unban
@@ -119,13 +129,13 @@ async def unban_cmd(client, message: Message):
         return
     mem = await _get_member_safe(client, message.chat.id, uid)
     if not mem or mem.status != enums.ChatMemberStatus.BANNED:
-        return await message.reply_text("User is not banned.")
+        return await message.reply_text("Kullanıcı yasaklı değil.")
 
     try:
         await client.unban_chat_member(message.chat.id, uid)
         await message.reply_text(_format_success("Unban", message, uid, name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need unban permissions.")
+        await message.reply_text("Yasak kaldırma yetkisine ihtiyacım var.")
 
 # ────────────────────────────────────────────────────────────
 # /mute
@@ -142,18 +152,18 @@ async def mute_cmd(client, message: Message):
 
     target = await _get_member_safe(client, message.chat.id, uid)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("I cannot mute an admin or the group owner.")
+        return await message.reply_text("Bir yöneticiyi veya grup sahibini susturamam.")
 
     if target and target.status == enums.ChatMemberStatus.RESTRICTED and target.permissions == _DEF_MUTE_PERMS:
-        return await message.reply_text("User is already muted.")
+        return await message.reply_text("Kullanıcı zaten susturulmuş.")
 
     try:
         await client.restrict_chat_member(message.chat.id, uid, _DEF_MUTE_PERMS)
         await message.reply_text(_format_success("Mute", message, uid, name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need mute permissions.")
+        await message.reply_text("Susturma yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot mute an admin.")
+        await message.reply_text("Bir yöneticiyi susturamam.")
 
 # ────────────────────────────────────────────────────────────
 # /unmute
@@ -169,7 +179,7 @@ async def unmute_cmd(client, message: Message):
         return
     mem = await _get_member_safe(client, message.chat.id, uid)
     if not mem or mem.status != enums.ChatMemberStatus.RESTRICTED:
-        return await message.reply_text("User is not muted.")
+        return await message.reply_text("Kullanıcı susturulmuş değil.")
 
     perms = ChatPermissions(
         can_send_messages=True,
@@ -183,7 +193,7 @@ async def unmute_cmd(client, message: Message):
         await client.restrict_chat_member(message.chat.id, uid, perms)
         await message.reply_text(_format_success("Unmute", message, uid, name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need unmute permissions.")
+        await message.reply_text("Susturmayı kaldırma yetkisine ihtiyacım var.")
 
 # ────────────────────────────────────────────────────────────
 # /tmute
@@ -202,26 +212,26 @@ async def tmute_cmd(client, message: Message):
     else:
         user = await client.get_users(message.command[1])
         if not user:
-            return await message.reply_text("I can’t find that user.")
+            return await message.reply_text("Bu kullanıcıyı bulamıyorum.")
         time_arg= message.command[2]
         reason  = message.text.partition(time_arg)[2].strip()
 
     target = await _get_member_safe(client, message.chat.id, user.id)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("I cannot mute an admin or the group owner.")
+        return await message.reply_text("Bir yöneticiyi veya grup sahibini susturamam.")
 
     delta = parse_time(time_arg)
     if not delta:
-        return await message.reply_text("Invalid time format. Use s/m/h/d suffix.")
+        return await message.reply_text("Geçersiz süre biçimi. s/m/h/d son eklerini kullanın.")
 
     until = dt.datetime.now(dt.timezone.utc) + delta
     try:
         await client.restrict_chat_member(message.chat.id, user.id, _DEF_MUTE_PERMS, until_date=until)
-        await message.reply_text(_format_success(f"Mute for {time_arg}", message, user.id, user.first_name, reason))
+        await message.reply_text(_format_success(f"{time_arg} süreyle susturma", message, user.id, user.first_name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need mute permissions.")
+        await message.reply_text("Susturma yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot mute an admin.")
+        await message.reply_text("Bir yöneticiyi susturamam.")
 
 # ────────────────────────────────────────────────────────────
 # /kick
@@ -238,7 +248,7 @@ async def kick_cmd(client, message: Message):
 
     target = await _get_member_safe(client, message.chat.id, uid)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("I cannot kick an admin or the group owner.")
+        return await message.reply_text("Bir yöneticiyi veya grup sahibini atamam.")
 
     try:
         await client.ban_chat_member(message.chat.id, uid)
@@ -246,9 +256,9 @@ async def kick_cmd(client, message: Message):
         await client.unban_chat_member(message.chat.id, uid)
         await message.reply_text(_format_success("Kick", message, uid, name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need ban permissions.")
+        await message.reply_text("Yasaklama yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot kick an admin.")
+        await message.reply_text("Bir yöneticiyi atamam.")
 
 # ────────────────────────────────────────────────────────────
 # /dban
@@ -264,16 +274,16 @@ async def dban_cmd(client, message: Message):
 
     target = await _get_member_safe(client, message.chat.id, user.id)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("I cannot ban an admin or the group owner.")
+        return await message.reply_text("Bir yöneticiyi veya grup sahibini yasaklayamam.")
 
     try:
         await client.ban_chat_member(message.chat.id, user.id)
         await message.reply_to_message.delete()
         await message.reply_text(_format_success("Ban", message, user.id, user.first_name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need ban & delete permissions.")
+        await message.reply_text("Yasaklama ve mesaj silme yetkilerine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot ban an admin.")
+        await message.reply_text("Bir yöneticiyi yasaklayamam.")
 
 # ────────────────────────────────────────────────────────────
 # /sban
@@ -290,15 +300,15 @@ async def sban_cmd(client, message: Message):
 
     target = await _get_member_safe(client, message.chat.id, uid)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("I cannot ban an admin or the group owner.")
+        return await message.reply_text("Bir yöneticiyi veya grup sahibini yasaklayamam.")
 
     try:
         await client.ban_chat_member(message.chat.id, uid)
         await message.delete()  # silent
     except ChatAdminRequired:
-        await message.reply_text("I need ban permissions.")
+        await message.reply_text("Yasaklama yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot ban an admin.")
+        await message.reply_text("Bir yöneticiyi yasaklayamam.")
 
 # ────────────────────────────────────────────────────────────
 # /kickme
@@ -310,21 +320,21 @@ async def kickme_cmd(client, message: Message):
 
     target = await _get_member_safe(client, message.chat.id, message.from_user.id)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("Nice try, boss 😅 I can’t kick admins or the owner.")
+        return await message.reply_text("Güzel deneme, patron 😅 yöneticileri veya sahibini atamam.")
 
     bot_mem = await _get_bot_member(client, message.chat.id)
     if not bot_mem or not getattr(bot_mem, "can_restrict_members", False):
-        return await message.reply_text("I need ban permissions to kick you. Ask an admin to enable it.")
+        return await message.reply_text("Sizi atmak için yasaklama yetkisine ihtiyacım var. Bir yöneticiden bu yetkiyi vermesini isteyin.")
 
     try:
         await client.ban_chat_member(message.chat.id, message.from_user.id)
         await asyncio.sleep(3)
         await client.unban_chat_member(message.chat.id, message.from_user.id)
-        await message.reply_text("Kicked so hard, your ancestors felt it. 👟💥")
+        await message.reply_text("Gruptan atıldınız. 👟💥")
     except ChatAdminRequired:
-        await message.reply_text("I need ban permissions.")
+        await message.reply_text("Yasaklama yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I can’t kick admins or the owner.")
+        await message.reply_text("Yöneticileri veya grup sahibini atamam.")
 
 # ────────────────────────────────────────────────────────────
 # /tban
@@ -343,23 +353,23 @@ async def tban_cmd(client, message: Message):
     else:
         user = await client.get_users(message.command[1])
         if not user:
-            return await message.reply_text("I can’t find that user.")
+            return await message.reply_text("Bu kullanıcıyı bulamıyorum.")
         time_arg= message.command[2]
         reason  = message.text.partition(time_arg)[2].strip()
 
     target = await _get_member_safe(client, message.chat.id, user.id)
     if target and _is_admin_status(target.status):
-        return await message.reply_text("I cannot ban an admin or the group owner.")
+        return await message.reply_text("Bir yöneticiyi veya grup sahibini yasaklayamam.")
 
     delta = parse_time(time_arg)
     if not delta:
-        return await message.reply_text("Invalid time format. Use s/m/h/d suffix.")
+        return await message.reply_text("Geçersiz süre biçimi. s/m/h/d son eklerini kullanın.")
 
     until = dt.datetime.now(dt.timezone.utc) + delta
     try:
         await client.ban_chat_member(message.chat.id, user.id, until_date=until)
-        await message.reply_text(_format_success(f"Ban for {time_arg}", message, user.id, user.first_name, reason))
+        await message.reply_text(_format_success(f"{time_arg} süreyle yasaklama", message, user.id, user.first_name, reason))
     except ChatAdminRequired:
-        await message.reply_text("I need ban permissions.")
+        await message.reply_text("Yasaklama yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot ban an admin.")
+        await message.reply_text("Bir yöneticiyi yasaklayamam.")

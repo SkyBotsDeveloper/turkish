@@ -13,8 +13,8 @@ def figle(text: str):
     encoded_text = base64.b64encode(text.encode()).decode()
     keyboard = InlineKeyboardMarkup([
         [
-            InlineKeyboardButton(text="🌀 ᴄʜᴀɴɢᴇ", callback_data=f"figlet_{encoded_text}"),
-            InlineKeyboardButton(text="❌ ᴄʟᴏsᴇ", callback_data="close_reply")
+            InlineKeyboardButton(text="🌀 Değiştir", callback_data=f"figlet_{encoded_text}"),
+            InlineKeyboardButton(text="❌ Kapat", callback_data="close_reply")
         ]
     ])
     return figlet_text, keyboard
@@ -24,11 +24,11 @@ async def figlet_command(client, message):
     try:
         text = message.text.split(' ', 1)[1]
     except IndexError:
-        return await message.reply_text("✏️ Example:\n`/figlet VIVAAN`", quote=True)
+        return await message.reply_text("✏️ Örnek:\n`/figlet VIVAAN`", quote=True)
 
     figlet_result, keyboard = figle(text)
     await message.reply_text(
-        f"✨ ʜᴇʀᴇ ɪs ʏᴏᴜʀ ғɪɢʟᴇᴛ:\n<pre>{figlet_result}</pre>",
+        f"✨ Figlet metniniz burada:\n<pre>{figlet_result}</pre>",
         quote=True,
         reply_markup=keyboard
     )
@@ -40,15 +40,15 @@ async def figlet_callback(_, query: CallbackQuery):
         text = base64.b64decode(encoded_text).decode()
         figlet_result, keyboard = figle(text)
         await query.message.edit_text(
-            f"✨ ʜᴇʀᴇ ɪs ʏᴏᴜʀ ғɪɢʟᴇᴛ:\n<pre>{figlet_result}</pre>",
+            f"✨ Figlet metniniz burada:\n<pre>{figlet_result}</pre>",
             reply_markup=keyboard
         )
     except Exception as e:
-        await query.answer("Error: Cannot update figlet", show_alert=True)
+        await query.answer("Hata: Figlet güncellenemiyor", show_alert=True)
 
 @app.on_callback_query(filters.regex("close_reply"))
 async def close_reply(_, query: CallbackQuery):
     try:
         await query.message.delete()
     except:
-        await query.answer("❌ Message already deleted.", show_alert=True)
+        await query.answer("❌ Mesaj zaten silinmiş.", show_alert=True)

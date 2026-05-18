@@ -25,10 +25,10 @@ def get_image_target(message):
 
 @app.on_message(filters.command("rmbg"))
 async def remove_bg_command(client, message):
-    status = await message.reply("Processing your image...")
+    status = await message.reply("Görseliniz işleniyor...")
     file_id, mime_type = get_image_target(message)
     if not file_id:
-        return await status.edit("Please reply to a photo to remove its background.")
+        return await status.edit("Arka planını kaldırmak için bir fotoğrafa yanıt verin.")
 
     file_path = None
     try:
@@ -48,13 +48,13 @@ async def remove_bg_command(client, message):
         document = BytesIO(result_bytes)
         document.name = "no_bg.png"
 
-        await message.reply_photo(photo=photo, caption="Here is your image without background.")
+        await message.reply_photo(photo=photo, caption="Arka planı kaldırılmış görseliniz burada.")
         await message.reply_document(document=document)
         await status.delete()
     except FreeAIError as exc:
         await status.edit(str(exc))
     except Exception as exc:
-        await status.edit(f"Failed to process the image.\nError: {exc}")
+        await status.edit(f"Görsel işlenemedi.\nHata: {exc}")
     finally:
         if file_path and os.path.exists(file_path):
             os.remove(file_path)

@@ -53,13 +53,13 @@ async def waifu_command_handler(_, message: Message):
             image = waifu_data['images'][0]
             await message.reply_photo(
                 photo=image["url"],
-                caption=f"🌸 ʜᴇʀᴇ'ꜱ ʏᴏᴜʀ ᴡᴀɪꜰᴜ ({tag})"
+                caption=f"Waifu görseliniz hazır ({tag})"
             )
         else:
-            await message.reply_text("❌ ɴᴏ ᴡᴀɪꜰᴜꜱ ꜰᴏᴜɴᴅ ᴡɪᴛʜ ᴛʜᴀᴛ ᴛᴀɢ.")
+            await message.reply_text("Bu etiketle waifu bulunamadı.")
 
     except Exception as e:
-        await message.reply_text(f"⚠️ ᴇʀʀᴏʀ: `{str(e)}`")
+        await message.reply_text(f"Hata: `{str(e)}`")
 
 
 def get_waifu_data(tag):

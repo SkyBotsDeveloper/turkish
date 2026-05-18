@@ -92,13 +92,13 @@ def build_domain_response(domain_name: str) -> str | None:
 async def domain_lookup(_, message):
     if len(message.command) < 2:
         return await message.reply(
-            "Please provide a domain name. Example: `/domain heroku.com`"
+            "Lütfen bir alan adı girin. Örnek: `/domain heroku.com`"
         )
 
     domain_name = message.text.split(maxsplit=1)[1].strip()
     response = await asyncio.to_thread(build_domain_response, domain_name)
 
     if not response:
-        return await message.reply("Failed to retrieve WHOIS data.")
+        return await message.reply("WHOIS verisi alınamadı.")
 
     await message.reply(response)

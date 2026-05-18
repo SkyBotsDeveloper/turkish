@@ -57,9 +57,9 @@ def _pack_title(username: str, *, animated=False, video=False, index=0) -> str:
     Human‑readable pack title:
       <User>'s Sticker/Animated/Video Pack [<index>]
     """
-    kind = "Animated" if animated else "Video" if video else "Sticker"
+    kind = "Animasyonlu" if animated else "Video" if video else "Çıkartma"
     suffix = f" {index}" if index else ""
-    return f"{username}'s {kind} Pack{suffix}"
+    return f"{username} {kind} Paketi{suffix}"
 
 
 def _to_input_doc(doc: raw.base.Document) -> raw.types.InputDocument:
@@ -77,7 +77,7 @@ async def _prepare_media(message, tmp_dir: str, notify) -> Tuple[str, str, bool,
     r = message.reply_to_message
 
     if r.sticker:
-        await notify.edit("➣ ᴘʀᴏᴄᴇssɪɴɢ sᴛɪᴄᴋᴇʀ…")
+        await notify.edit("Çıkartma işleniyor...")
         s = r.sticker
         if s.is_animated:
             return "sticker", await r.download(os.path.join(tmp_dir, "sticker.tgs")), True, False
@@ -86,7 +86,7 @@ async def _prepare_media(message, tmp_dir: str, notify) -> Tuple[str, str, bool,
         return "sticker", await r.download(os.path.join(tmp_dir, "sticker.png")), False, False
 
     if r.photo or (r.document and r.document.mime_type and r.document.mime_type.startswith("image/")):
-        await notify.edit("➣ ᴄᴏɴᴠᴇʀᴛɪɴɢ ɪᴍᴀɢᴇ…")
+        await notify.edit("Görsel dönüştürülüyor...")
         p = await r.download(os.path.join(tmp_dir, "image"))
         p = await resize_file_to_sticker_size(p)
         return "image", p, False, False
@@ -98,7 +98,7 @@ async def _prepare_media(message, tmp_dir: str, notify) -> Tuple[str, str, bool,
             (r.document.file_name and r.document.file_name.endswith(".gif"))
         ))
     ):
-        await notify.edit("➣ ᴘʀᴏᴄᴇssɪɴɢ ɢɪꜰ/ᴠɪᴅᴇᴏ…")
+        await notify.edit("GIF/video işleniyor...")
         raw_v = await r.download(os.path.join(tmp_dir, "raw.mp4"))
         out_v = os.path.join(tmp_dir, "sticker.webm")
         cmd = [
@@ -119,12 +119,12 @@ async def _prepare_media(message, tmp_dir: str, notify) -> Tuple[str, str, bool,
             raise RuntimeError(res.stderr.decode())
         return "video", out_v, False, True
 
-    raise ValueError("unsupported media type")
+    raise ValueError("desteklenmeyen medya türü")
 
 
 @app.on_message(filters.command("kang") & filters.reply)
 async def kang(client, message):
-    notify = await message.reply_text("➣ ᴘʀᴏᴄᴇssɪɴɢ…")
+    notify = await message.reply_text("İşleniyor...")
     tmp_dir = tempfile.mkdtemp()
 
     try:
@@ -217,23 +217,23 @@ async def kang(client, message):
             )
         )
         count = len(sset.documents)
-        kind_lbl = "ᴀɴɪᴍᴀᴛᴇᴅ" if is_anim else "ᴠɪᴅᴇᴏ" if is_vid else "sᴛᴀᴛɪᴄ"
+        kind_lbl = "animasyonlu" if is_anim else "video" if is_vid else "statik"
 
         await notify.edit(
-            f"➣ {'ᴄʀᴇᴀᴛᴇᴅ' if created else 'ᴀᴅᴅᴇᴅ ᴛᴏ'} ʏᴏᴜʀ {kind_lbl} ᴘᴀᴄᴋ!\n"
-            f"ᴘᴀᴄᴋ: {title}\n"
-            f"ᴄᴏᴜɴᴛ: {count}\n"
-            f"ᴇᴍᴏᴊɪ: {emoji}",
+            f"{'Oluşturuldu' if created else 'Eklendi'}: {kind_lbl} çıkartma paketi\n"
+            f"Paket: {title}\n"
+            f"Sayı: {count}\n"
+            f"Emoji: {emoji}",
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("ᴏᴘᴇɴ ᴘᴀᴄᴋ", url=f"https://t.me/addstickers/{short}")]]
+                [[InlineKeyboardButton("Paketi aç", url=f"https://t.me/addstickers/{short}")]]
             )
         )
 
     except FloodWait as e:
-        await notify.edit(f"flood wait – retry in {e.x}s")
+        await notify.edit(f"FloodWait: {e.x} saniye sonra tekrar deneyin.")
     except (StickerEmojiInvalid, PeerIdInvalid, FileReferenceExpired, RPCError) as err:
-        await notify.edit(f"error: {err}")
+        await notify.edit(f"Hata: {err}")
     except Exception:
-        await notify.edit("unexpected error:\n" + traceback.format_exc())
+        await notify.edit("Beklenmeyen hata:\n" + traceback.format_exc())
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)

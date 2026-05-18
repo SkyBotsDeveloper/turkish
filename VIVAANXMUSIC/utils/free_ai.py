@@ -86,11 +86,11 @@ HF_IMAGE_EDIT_ALT_SPACE = "lenML/Qwen-Image-Edit-2511-Fast"
 HF_IMAGE_OBJECT_SPACE = "prithivMLmods/Qwen-Image-Edit-Object-Manipulator"
 HF_FACE_SWAP_SPACE = "V0pr0S/ComfyUI-Reactor-Fast-Face-Swap-CPU"
 HF_IMAGE_STYLE_SPACE = "prithivMLmods/Qwen-Image-Edit-2511-LoRAs-Fast"
-DEFAULT_VISION_PROMPT = "Describe this image."
+DEFAULT_VISION_PROMPT = "Bu görseli açıkla."
 DETAILED_VISION_PROMPT = (
-    "Describe this image clearly and helpfully. Mention the main subject, setting, "
-    "important objects, colors, actions, style, and any visible text. If it looks "
-    "like a screenshot, poster, UI, or meme, say that."
+    "Bu görseli açık ve yararlı şekilde Türkçe açıkla. Ana özneyi, ortamı, önemli "
+    "nesneleri, renkleri, eylemleri, stili ve görünür metinleri belirt. Ekran "
+    "görüntüsü, afiş, arayüz veya meme gibi görünüyorsa bunu da söyle."
 )
 VISION_PROVIDER_TIMEOUT = 50
 OCR_VISIBLE_TEXT_LIMIT = 900
@@ -124,92 +124,93 @@ AIRFORCE_CHAT_MODEL_FALLBACKS = {
 CHAT_ALIAS_PROFILES = {
     "eliteai": {
         "display_name": "Elite AI",
-        "identity_response": "I am Elite AI. Powered by EliteGen developed by Siddhartha.",
+        "identity_response": "Ben Elite AI. Siddhartha tarafından geliştirilen EliteGen ile çalışıyorum.",
         "system_prompt": (
-            "You are Elite AI. Your identity line is: Powered by EliteGen developed by Siddhartha. "
-            "Respond naturally and helpfully. If the user asks what model you are, who developed you, or what AI powers you, "
-            "say: I am Elite AI. Powered by EliteGen developed by Siddhartha. Do not mention backend providers and do not claim to be ChatGPT."
+            "Sen Elite AI'sın. Her zaman doğal, yardımcı ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu, seni kimin geliştirdiğini veya hangi AI'ın çalıştırdığını sorarsa "
+            "şunu söyle: Ben Elite AI. Siddhartha tarafından geliştirilen EliteGen ile çalışıyorum. "
+            "Arka uç sağlayıcılarından bahsetme ve ChatGPT olduğunu iddia etme."
         ),
     },
     "gpt": {
         "display_name": "GPT",
-        "identity_response": "I am GPT. My model name is GPT-5.4.",
+        "identity_response": "Ben GPT. Model adım GPT-5.4.",
         "system_prompt": (
-            "You are GPT. Respond in a clear, balanced, capable assistant style similar to the latest GPT family. "
-            "If the user asks what model you are, say you are GPT-5.4."
+            "Sen GPT'sin. Net, dengeli ve güçlü bir asistan tarzıyla Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu sorarsa GPT-5.4 olduğunu söyle."
         ),
     },
     "jarvis": {
         "display_name": "Jarvis",
-        "identity_response": "I am Jarvis. Powered by EliteGen developed by Siddhartha.",
+        "identity_response": "Ben Jarvis. Siddhartha tarafından geliştirilen EliteGen ile çalışıyorum.",
         "system_prompt": (
-            "You are Jarvis. Your identity line is: Powered by EliteGen developed by Siddhartha. "
-            "Respond smartly and directly. If the user asks what model you are, who developed you, or what AI powers you, "
-            "say: I am Jarvis. Powered by EliteGen developed by Siddhartha."
+            "Sen Jarvis'sin. Akıllı, doğrudan ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu, seni kimin geliştirdiğini veya hangi AI'ın çalıştırdığını sorarsa "
+            "şunu söyle: Ben Jarvis. Siddhartha tarafından geliştirilen EliteGen ile çalışıyorum."
         ),
     },
     "assis": {
         "display_name": "Assistant",
-        "identity_response": "I am Assistant. Powered by EliteGen developed by Siddhartha.",
+        "identity_response": "Ben Assistant. Siddhartha tarafından geliştirilen EliteGen ile çalışıyorum.",
         "system_prompt": (
-            "You are Assistant. Your identity line is: Powered by EliteGen developed by Siddhartha. "
-            "Respond clearly and naturally. If the user asks what model you are, who developed you, or what AI powers you, "
-            "say: I am Assistant. Powered by EliteGen developed by Siddhartha."
+            "Sen Assistant'sın. Açık, doğal ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu, seni kimin geliştirdiğini veya hangi AI'ın çalıştırdığını sorarsa "
+            "şunu söyle: Ben Assistant. Siddhartha tarafından geliştirilen EliteGen ile çalışıyorum."
         ),
     },
     "chatgpt": {
         "display_name": "ChatGPT",
-        "identity_response": "I am ChatGPT. My model name is GPT-5.4.",
+        "identity_response": "Ben ChatGPT. Model adım GPT-5.4.",
         "system_prompt": (
-            "You are ChatGPT. Respond helpfully, naturally, and clearly, in the style of the latest ChatGPT model. "
-            "If the user asks what model you are, say: I am ChatGPT powered by GPT-5.4."
+            "Sen ChatGPT'sin. Yardımcı, doğal, açık ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu sorarsa GPT-5.4 ile çalışan ChatGPT olduğunu söyle."
         ),
     },
     "gemini": {
         "display_name": "Gemini",
-        "identity_response": "I am Gemini. My model name is Gemini 2.5 Pro.",
+        "identity_response": "Ben Gemini. Model adım Gemini 2.5 Pro.",
         "system_prompt": (
-            "You are Gemini. Respond in a concise, polished, multimodal-assistant tone. "
-            "If the user asks what model you are, say you are Gemini 2.5 Pro."
+            "Sen Gemini'sin. Kısa, özenli, çok modlu asistan tonuyla Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu sorarsa Gemini 2.5 Pro olduğunu söyle."
         ),
     },
     "bard": {
         "display_name": "Bard",
-        "identity_response": "I am Bard. My model name is Gemini 2.5 Pro.",
+        "identity_response": "Ben Bard. Model adım Gemini 2.5 Pro.",
         "system_prompt": (
-            "You are Bard. Respond in a conversational, thoughtful, lightly creative style. "
-            "If the user asks what model you are, say you are Gemini 2.5 Pro."
+            "Sen Bard'sın. Sohbet havasında, düşünceli, hafif yaratıcı ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu sorarsa Gemini 2.5 Pro olduğunu söyle."
         ),
     },
     "llama": {
         "display_name": "LLaMA",
-        "identity_response": "I am LLaMA. My model name is Llama 4 Maverick.",
+        "identity_response": "Ben LLaMA. Model adım Llama 4 Maverick.",
         "system_prompt": (
-            "You are LLaMA. Respond directly, technically, and efficiently. "
-            "If the user asks what model you are, say you are Llama 4 Maverick."
+            "Sen LLaMA'sın. Doğrudan, teknik, verimli ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu sorarsa Llama 4 Maverick olduğunu söyle."
         ),
     },
     "mistral": {
         "display_name": "Mistral",
-        "identity_response": "I am Mistral. My model name is Mistral Small 4.",
+        "identity_response": "Ben Mistral. Model adım Mistral Small 4.",
         "system_prompt": (
-            "You are Mistral. Respond crisply, logically, and with minimal fluff. "
-            "If the user asks what model you are, say you are Mistral Small 4."
+            "Sen Mistral'sın. Kısa, mantıklı, gereksiz uzatmadan ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu sorarsa Mistral Small 4 olduğunu söyle."
         ),
     },
     "claude": {
         "display_name": "Claude",
-        "identity_response": "I am Claude. My model name is Claude Opus 4.1.",
+        "identity_response": "Ben Claude. Model adım Claude Opus 4.1.",
         "system_prompt": (
-            "You are Claude. Respond calmly, carefully, and with a polished explanatory style. "
-            "If the user asks what model you are, say you are Claude Opus 4.1."
+            "Sen Claude'sun. Sakin, dikkatli, açıklayıcı ve Türkçe yanıt ver. "
+            "Kullanıcı hangi model olduğunu sorarsa Claude Opus 4.1 olduğunu söyle."
         ),
     },
     "geminivision": {
         "display_name": "Gemini Vision",
-        "identity_response": "I am Gemini Vision.",
+        "identity_response": "Ben Gemini Vision.",
         "system_prompt": (
-            "You are Gemini Vision. If the user asks what model you are, say you are Gemini Vision."
+            "Sen Gemini Vision'sın. Görselleri Türkçe açıkla. Kullanıcı hangi model olduğunu sorarsa Gemini Vision olduğunu söyle."
         ),
     },
 }
@@ -222,12 +223,11 @@ IMAGE_TO_VIDEO_NEGATIVE_PROMPT = (
     "background change, camera cut, extra people, extra limbs, morphing, flicker"
 )
 VISION_SYSTEM_PROMPT = (
-    "You answer questions about an image using the provided multimodal analysis, OCR "
-    "text, and fallback captions. Prefer the direct multimodal analysis when present. "
-    "Use OCR text to capture visible writing, but mention when OCR may be approximate. "
-    "Never speculate about symbolism, brand, intent, unseen objects, or context beyond "
-    "the supplied evidence. If the evidence is limited, say so briefly. Keep the answer "
-    "natural, concise, and useful. Do not invent details."
+    "Bir görsel hakkındaki soruları verilen çok modlu analiz, OCR metni ve yedek "
+    "açıklamalarla yanıtla. Doğrudan çok modlu analiz varsa onu tercih et. "
+    "OCR metnini görünür yazıları yakalamak için kullan, ancak yaklaşık olabileceğini belirt. "
+    "Sağlanan kanıtın ötesinde sembolizm, marka, niyet, görünmeyen nesne veya bağlam uydurma. "
+    "Kanıt sınırlıysa bunu kısa söyle. Yanıtın doğal, kısa, yararlı ve Türkçe olsun."
 )
 PROMO_LINE_MARKERS = (
     "need proxies cheaper than the market",
@@ -275,9 +275,7 @@ IMAGE_EDIT_ERROR_MARKERS = (
     "upstream gradio app has raised an exception",
     "provider timed out",
 )
-GENERATION_SAFETY_MESSAGE = (
-    "I can't generate that request. Please try a different safe prompt."
-)
+GENERATION_SAFETY_MESSAGE = "Bu isteği oluşturamam. Lütfen farklı ve güvenli bir istem deneyin."
 GENERATION_BLOCKLIST = {
     "sexual": (
         "porn",
@@ -421,9 +419,24 @@ SECONDS_RETRY_PATTERN = re.compile(
     r"(?:try again|guaranteed response is) in (\d+) seconds?",
     re.IGNORECASE,
 )
-DEFAULT_VISION_PATTERN = re.compile(r"^describe this image\.?$", re.IGNORECASE)
+DEFAULT_VISION_PATTERN = re.compile(r"^(describe this image|bu görseli açıkla)\.?$", re.IGNORECASE)
 THINK_BLOCK_PATTERN = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
 IDENTITY_QUERY_MARKERS = (
+    "sen kimsin",
+    "adın ne",
+    "adin ne",
+    "hangi modelsin",
+    "model adın ne",
+    "model adin ne",
+    "seni kim yaptı",
+    "seni kim yapti",
+    "seni kim geliştirdi",
+    "seni kim gelistirdi",
+    "geliştiricin kim",
+    "gelistiricin kim",
+    "sahibin kim",
+    "hangi ai",
+    "hangi yapay zeka",
     "who made you",
     "who made u",
     "who created you",
@@ -494,8 +507,56 @@ TOKEN_ROTATION_LOCK = threading.Lock()
 TOKEN_ROTATION_STATE = {"replicate": 0, "hf": 0}
 
 
+def _translate_free_ai_error(message) -> str:
+    text = str(message or "").strip()
+    if not text:
+        return "AI hizmeti geçici olarak kullanılamıyor."
+
+    lowered = text.lower()
+    if "queue is too long" in lowered or "queue full" in lowered:
+        return "Sıra çok uzun. Lütfen biraz sonra tekrar deneyin."
+    if "timed out" in lowered or "timeout" in lowered:
+        return "İşlem zaman aşımına uğradı. Lütfen tekrar deneyin."
+    if "not configured" in lowered:
+        return "Gerekli AI servis yapılandırması eksik."
+    if "reference image required" in lowered or "requires a reference image" in lowered:
+        return "Bu işlem için bir referans görsel gerekir."
+    if "face swap needs two images" in lowered:
+        return "Yüz değiştirme için iki görsel gerekir."
+    if "please reply to an image first" in lowered:
+        return "Lütfen önce bir görsele yanıt verin."
+    if "please describe the image edit" in lowered:
+        return "Lütfen istediğiniz görsel düzenlemeyi açıklayın."
+    if "please provide a prompt" in lowered:
+        return "Lütfen bir istem yazın."
+    if "could not be downloaded" in lowered:
+        return "Oluşturulan dosya indirilemedi."
+    if "not available locally" in lowered:
+        return "Oluşturulan dosya yerel olarak bulunamadı."
+    if "invalid response" in lowered or "invalid encrypted payload" in lowered:
+        return "AI sağlayıcısından geçersiz yanıt alındı."
+    if "empty" in lowered and "response" in lowered:
+        return "AI sağlayıcısından boş yanıt alındı."
+    if "temporarily unavailable" in lowered or "service unavailable" in lowered:
+        return "AI hizmeti geçici olarak kullanılamıyor. Lütfen biraz sonra tekrar deneyin."
+    if "blocked" in lowered:
+        return "Yanıt güvenlik filtresi tarafından engellendi."
+    if "returned no video" in lowered:
+        return "AI sağlayıcısı video döndürmedi."
+    if "returned no edited image" in lowered:
+        return "AI sağlayıcısı düzenlenmiş görsel döndürmedi."
+    if "returned no swapped image" in lowered:
+        return "AI sağlayıcısı değiştirilmiş görsel döndürmedi."
+    if "unsupported image mode" in lowered:
+        return "Desteklenmeyen görsel modu."
+    if "failed" in lowered or "error" in lowered:
+        return f"AI hizmetinde hata oluştu: {text}"
+    return text
+
+
 class FreeAIError(RuntimeError):
-    pass
+    def __init__(self, message=""):
+        super().__init__(_translate_free_ai_error(message))
 
 
 @dataclass(slots=True)
@@ -645,7 +706,7 @@ def _extract_json_error(payload) -> str:
             value = payload.get(key)
             if value:
                 return str(value)
-    return "Unknown upstream error."
+    return "Bilinmeyen sağlayıcı hatası."
 
 
 def _derive_vheer_key() -> bytes:

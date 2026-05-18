@@ -81,7 +81,7 @@ async def generate_image(chat_id: int, uid1: int, uid2: int, date: str) -> str:
 @app.on_message(filters.command("couple"))
 async def couples_handler(_, message: Message):
     if message.chat.type == ChatType.PRIVATE:
-        return await message.reply("**ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴏɴʟʏ ᴡᴏʀᴋs ɪɴ ɢʀᴏᴜᴘs.**")
+        return await message.reply("**Bu komut yalnızca gruplarda çalışır.**")
 
     wait = await message.reply("🦋")
     cid = message.chat.id
@@ -102,7 +102,7 @@ async def couples_handler(_, message: Message):
             if not m.user.is_bot
         ]
         if len(members) < 2:
-            await wait.edit("**ɴᴏᴛ ᴇɴᴏᴜɢʜ ᴜsᴇʀs ɪɴ ᴛʜᴇ ɢʀᴏᴜᴘ.**")
+            await wait.edit("**Grupta yeterli kullanıcı yok.**")
             return
 
         tries = 0
@@ -114,19 +114,17 @@ async def couples_handler(_, message: Message):
                 break
             tries += 1
         else:
-            await wait.edit("**ᴄᴏᴜʟᴅ ɴᴏᴛ ꜰɪɴᴅ ᴠᴀʟɪᴅ ᴍᴇᴍʙᴇʀꜱ.**")
+            await wait.edit("**Geçerli üyeler bulunamadı.**")
             return
 
         img_path = await generate_image(cid, uid1, uid2, date)
         await save_couple(cid, date, {"user1": uid1, "user2": uid2}, img_path)
 
     caption = (
-        "💌 **ᴄᴏᴜᴘʟᴇ ᴏꜰ ᴛʜᴇ ᴅᴀʏ!** 💗\n\n"
-        "╔═══✿═══❀═══✿═══╗\n"
-        f"💌 **ᴛᴏᴅᴀʏ'ꜱ ᴄᴏᴜᴘʟᴇ:**\n⤷ {user1.mention} 💞 {user2.mention}\n"
-        "╚═══✿═══❀═══✿═══╝\n\n"
-        f"📅 **ɴᴇxᴛ ꜱᴇʟᴇᴄᴛɪᴏɴ:** `{tomorrow()}`\n\n"
-        "💗 **ᴛᴀɢ ʏᴏᴜʀ ᴄʀᴜꜱʜ — ʏᴏᴜ ᴍɪɢʜᴛ ʙᴇ ɴᴇxᴛ!** 😉"
+        "**Günün çifti!**\n\n"
+        f"**Bugünün çifti:**\n{user1.mention} ve {user2.mention}\n\n"
+        f"**Sonraki seçim:** `{tomorrow()}`\n\n"
+        "**Sıradaki seçimde başka bir çift çıkabilir.**"
     )
 
     await message.reply_photo(img_path, caption=caption)

@@ -66,14 +66,14 @@ _DEMOTE_PRIVS = ChatAdministratorRights(
 # Usage strings
 # ────────────────────────────────────────────────────────────
 _USAGES = {
-    "promote":     "/promote @user [title] — or reply with /promote [title]",
-    "fullpromote": "/fullpromote @user [title] — or reply with /fullpromote [title]",
-    "demote":      "/demote @user — or reply with /demote",
-    "tempadmin":   "/tempadmin @user <time> [title] — or reply with /tempadmin <time> [title]",
+    "promote":     "/promote @kullanıcı [başlık] — veya /promote [başlık] ile yanıt verin",
+    "fullpromote": "/fullpromote @kullanıcı [başlık] — veya /fullpromote [başlık] ile yanıt verin",
+    "demote":      "/demote @kullanıcı — veya /demote ile yanıt verin",
+    "tempadmin":   "/tempadmin @kullanıcı <süre> [başlık] — veya /tempadmin <süre> [başlık] ile yanıt verin",
 }
 
 def _usage(cmd: str) -> str:
-    return _USAGES.get(cmd, "Invalid usage.")
+    return _USAGES.get(cmd, "Geçersiz kullanım.")
 
 async def _info(msg: Message, text: str):
     await msg.reply_text(text)
@@ -83,12 +83,12 @@ def _format_success(action: str, chat: Message, uid: int, name: str, title: Opti
     user_m    = mention(uid, name)
     admin_m   = mention(chat.from_user.id, chat.from_user.first_name)
     text = (
-        f"» {action} ᴀ ᴜsᴇʀ ɪɴ {chat_name}\n"
-        f" ᴜsᴇʀ  : {user_m}\n"
-        f" ᴀᴅᴍɪɴ : {admin_m}"
+        f"» {chat_name} içinde kullanıcı işlemi: {action}\n"
+        f" Kullanıcı : {user_m}\n"
+        f" Yönetici : {admin_m}"
     )
     if title:
-        text += f"\nTitle: {title}"
+        text += f"\nBaşlık: {title}"
     return text
 
 # ────────────────────────────────────────────────────────────
@@ -106,7 +106,7 @@ async def promote_command(client, message: Message):
 
     member = await client.get_chat_member(message.chat.id, uid)
     if member.status == enums.ChatMemberStatus.ADMINISTRATOR:
-        return await _info(message, "User is already an admin.")
+        return await _info(message, "Kullanıcı zaten yönetici.")
 
     try:
         await client.promote_chat_member(
@@ -118,12 +118,12 @@ async def promote_command(client, message: Message):
             try:
                 await client.set_administrator_title(message.chat.id, uid, title)
             except ValueError:
-                title = "⚠️ Couldn’t set custom title (not a supergroup)"
-        await message.reply_text(_format_success("Promoted", message, uid, name, title))
+                title = "⚠️ Özel başlık ayarlanamadı (süper grup değil)"
+        await message.reply_text(_format_success("Terfi edildi", message, uid, name, title))
     except ChatAdminRequired:
-        await message.reply_text("I need promote permissions.")
+        await message.reply_text("Terfi yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot promote that user.")
+        await message.reply_text("Bu kullanıcıyı terfi ettiremem.")
 
 # ────────────────────────────────────────────────────────────
 # /fullpromote
@@ -140,7 +140,7 @@ async def fullpromote_command(client, message: Message):
 
     member = await client.get_chat_member(message.chat.id, uid)
     if member.status == enums.ChatMemberStatus.ADMINISTRATOR:
-        return await _info(message, "User is already an admin.")
+        return await _info(message, "Kullanıcı zaten yönetici.")
 
     try:
         await client.promote_chat_member(
@@ -152,12 +152,12 @@ async def fullpromote_command(client, message: Message):
             try:
                 await client.set_administrator_title(message.chat.id, uid, title)
             except ValueError:
-                title = "⚠️ Couldn’t set custom title (not a supergroup)"
-        await message.reply_text(_format_success("Fully promoted", message, uid, name, title))
+                title = "⚠️ Özel başlık ayarlanamadı (süper grup değil)"
+        await message.reply_text(_format_success("Tam yetkiyle terfi edildi", message, uid, name, title))
     except ChatAdminRequired:
-        await message.reply_text("I need promote permissions.")
+        await message.reply_text("Terfi yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot promote that user.")
+        await message.reply_text("Bu kullanıcıyı terfi ettiremem.")
 
 # ────────────────────────────────────────────────────────────
 # /demote
@@ -174,7 +174,7 @@ async def demote_command(client, message: Message):
 
     member = await client.get_chat_member(message.chat.id, uid)
     if member.status != enums.ChatMemberStatus.ADMINISTRATOR:
-        return await _info(message, "User is not an admin.")
+        return await _info(message, "Kullanıcı yönetici değil.")
 
     try:
         await client.promote_chat_member(
@@ -182,11 +182,11 @@ async def demote_command(client, message: Message):
             user_id=uid,
             privileges=_DEMOTE_PRIVS,
         )
-        await message.reply_text(_format_success("Demoted", message, uid, name))
+        await message.reply_text(_format_success("Yetkisi alındı", message, uid, name))
     except ChatAdminRequired:
-        await message.reply_text("I need promote permissions.")
+        await message.reply_text("Terfi/yetki alma yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        await message.reply_text("I cannot demote that user.")
+        await message.reply_text("Bu kullanıcının yetkisini alamam.")
 
 # ────────────────────────────────────────────────────────────
 # /tempadmin
@@ -205,18 +205,18 @@ async def tempadmin_command(client, message: Message):
     else:
         user = await client.get_users(message.command[1])
         if not user:
-            return await message.reply_text("I can’t find that user.")
+            return await message.reply_text("Bu kullanıcıyı bulamıyorum.")
         time_arg = message.command[2]
         title    = message.text.partition(time_arg)[2].strip() or None
 
     delta = parse_time(time_arg)
     if not delta:
-        return await message.reply_text("Invalid time format. Use s/m/h/d suffix.")
+        return await message.reply_text("Geçersiz süre biçimi. s/m/h/d son eklerini kullanın.")
 
     uid, name = user.id, user.first_name
     member = await client.get_chat_member(message.chat.id, uid)
     if member.status == enums.ChatMemberStatus.ADMINISTRATOR:
-        return await _info(message, "User is already an admin.")
+        return await _info(message, "Kullanıcı zaten yönetici.")
 
     try:
         await client.promote_chat_member(
@@ -228,12 +228,12 @@ async def tempadmin_command(client, message: Message):
             try:
                 await client.set_administrator_title(message.chat.id, uid, title)
             except ValueError:
-                title = "⚠️ Couldn’t set custom title (not a supergroup)"
-        await message.reply_text(_format_success(f"Temp‑promoted for {time_arg}", message, uid, name, title))
+                title = "⚠️ Özel başlık ayarlanamadı (süper grup değil)"
+        await message.reply_text(_format_success(f"{time_arg} süreyle geçici terfi", message, uid, name, title))
     except ChatAdminRequired:
-        return await message.reply_text("I need promote permissions.")
+        return await message.reply_text("Terfi yetkisine ihtiyacım var.")
     except UserAdminInvalid:
-        return await message.reply_text("I cannot promote that user.")
+        return await message.reply_text("Bu kullanıcıyı terfi ettiremem.")
 
 
     async def _auto_demote():
@@ -246,7 +246,7 @@ async def tempadmin_command(client, message: Message):
             )
             await client.send_message(
                 message.chat.id,
-                f"Auto‑demoted {mention(uid, name)} after {time_arg}."
+                f"{mention(uid, name)} kullanıcısının {time_arg} sonrası geçici yetkisi otomatik kaldırıldı."
             )
         except Exception:
             pass

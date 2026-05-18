@@ -64,6 +64,7 @@ async def get_queue(client, message: Message, _):
     user = got[0]["by"]
     title = (got[0]["title"]).title()
     typo = (got[0]["streamtype"]).title()
+    typo_label = "Ses" if typo == "Audio" else "Video" if typo == "Video" else typo
     DUR = get_duration(got)
     if "live_" in file:
         IMAGE = get_image(videoid)
@@ -83,7 +84,7 @@ async def get_queue(client, message: Message, _):
         else:
             IMAGE = get_image(videoid)
     send = _["queue_6"] if DUR == "Unknown" else _["queue_7"]
-    cap = _["queue_8"].format(app.mention, title, typo, user, send)
+    cap = _["queue_8"].format(app.mention, title, typo_label, user, send)
     upl = (
         queue_markup(_, DUR, "c" if cplay else "g", videoid)
         if DUR == "Unknown"
@@ -165,12 +166,12 @@ async def queued_tracks(client, CallbackQuery: CallbackQuery, _):
     for x in got:
         j += 1
         if j == 1:
-            msg += f'Streaming :\n\n✨ Title : {x["title"]}\nDuration : {x["dur"]}\nBy : {x["by"]}\n\n'
+            msg += f'Yayında:\n\nBaşlık: {x["title"]}\nSüre: {x["dur"]}\nEkleyen: {x["by"]}\n\n'
         elif j == 2:
-            msg += f'Queued :\n\n✨ Title : {x["title"]}\nDuration : {x["dur"]}\nBy : {x["by"]}\n\n'
+            msg += f'Kuyrukta:\n\nBaşlık: {x["title"]}\nSüre: {x["dur"]}\nEkleyen: {x["by"]}\n\n'
         else:
-            msg += f'✨ Title : {x["title"]}\nDuration : {x["dur"]}\nBy : {x["by"]}\n\n'
-    if "Queued" in msg:
+            msg += f'Başlık: {x["title"]}\nSüre: {x["dur"]}\nEkleyen: {x["by"]}\n\n'
+    if "Kuyrukta" in msg:
         if len(msg) < 700:
             await asyncio.sleep(1)
             return await CallbackQuery.edit_message_text(msg, reply_markup=buttons)
@@ -204,6 +205,7 @@ async def queue_back(client, CallbackQuery: CallbackQuery, _):
     user = got[0]["by"]
     title = (got[0]["title"]).title()
     typo = (got[0]["streamtype"]).title()
+    typo_label = "Ses" if typo == "Audio" else "Video" if typo == "Video" else typo
     DUR = get_duration(got)
     if "live_" in file:
         IMAGE = get_image(videoid)
@@ -223,7 +225,7 @@ async def queue_back(client, CallbackQuery: CallbackQuery, _):
         else:
             IMAGE = get_image(videoid)
     send = _["queue_6"] if DUR == "Unknown" else _["queue_7"]
-    cap = _["queue_8"].format(app.mention, title, typo, user, send)
+    cap = _["queue_8"].format(app.mention, title, typo_label, user, send)
     upl = (
         queue_markup(_, DUR, cplay, videoid)
         if DUR == "Unknown"

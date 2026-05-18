@@ -15,36 +15,36 @@ async def telegraph_handler(_, message: Message):
         or message.reply_to_message.document
     ):
         return await message.reply_text(
-            "**Please reply to an image/video/document to upload.**"
+            "**Yüklemek için bir görsel, video veya belgeye yanıt verin.**"
         )
 
     media = message.reply_to_message
     file = media.photo or media.video or media.document
 
     if getattr(file, "file_size", 0) and file.file_size > 200 * 1024 * 1024:
-        return await message.reply_text("**File too large. Max size is 200MB.**")
+        return await message.reply_text("**Dosya çok büyük. En fazla 200 MB olabilir.**")
 
-    status = await message.reply("**Downloading your media...**")
+    status = await message.reply("**Medyanız indiriliyor...**")
     local_path = None
 
     try:
         local_path = await media.download()
-        await status.edit("**Uploading to Telegraph...**")
+        await status.edit("**Telegraph'a yükleniyor...**")
         result = await upload_file_with_fallbacks(local_path)
 
         if result.ok:
             await status.edit(
-                "**Uploaded successfully!**\n"
-                f"[Click to View]({result.url})",
+                "**Başarıyla yüklendi!**\n"
+                f"[Görüntülemek için tıkla]({result.url})",
                 reply_markup=InlineKeyboardMarkup(
-                    [[InlineKeyboardButton("Open Telegraph", url=result.url)]]
+                    [[InlineKeyboardButton("Telegraph'ı Aç", url=result.url)]]
                 ),
             )
         else:
-            await status.edit(f"**Upload failed:**\n`{result.error}`")
+            await status.edit(f"**Yükleme başarısız:**\n`{result.error}`")
 
     except Exception as exc:
-        await status.edit(f"**Failed to process media:**\n`{exc}`")
+        await status.edit(f"**Medya işlenemedi:**\n`{exc}`")
 
     finally:
         if local_path and os.path.exists(local_path):

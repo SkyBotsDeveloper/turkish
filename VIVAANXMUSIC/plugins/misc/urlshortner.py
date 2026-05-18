@@ -28,13 +28,13 @@ async def resolve_public_redirects(short_link: str) -> str:
             if response.is_redirect:
                 location = response.headers.get("location")
                 if not location:
-                    raise SecurityError("Redirect target is missing.")
+                    raise SecurityError("Yönlendirme hedefi eksik.")
                 current_url = validate_public_http_url(urljoin(current_url, location))
                 continue
 
             return validate_public_http_url(str(response.url))
 
-    raise SecurityError("Too many redirects.")
+    raise SecurityError("Çok fazla yönlendirme var.")
 
 
 @app.on_message(filters.command("short"))
@@ -43,7 +43,7 @@ async def short_urls(bot: Client, message: Message):
 
     if len(message.command) < 2:
         return await message.reply_text(
-            "Please provide a link to shorten.\n\n**Example:** `/short https://example.com`",
+            "Kısaltmak için bir bağlantı girin.\n\n**Örnek:** `/short https://example.com`",
             parse_mode=ParseMode.MARKDOWN,
         )
 
@@ -59,14 +59,14 @@ async def short_urls(bot: Client, message: Message):
                 [ikb("Dagd", url=dagd), ikb("Clck.ru", url=clck)],
             ]
         )
-        await message.reply_text("Here are your shortened URLs:", reply_markup=markup)
+        await message.reply_text("Kısaltılmış URL'leriniz:", reply_markup=markup)
     except SecurityError as exc:
         await message.reply_text(
-            f"Blocked by security policy: `{exc}`",
+            f"Güvenlik politikası tarafından engellendi: `{exc}`",
             parse_mode=ParseMode.MARKDOWN,
         )
     except Exception:
-        await message.reply_text("Failed to shorten the link. It may be invalid.")
+        await message.reply_text("Bağlantı kısaltılamadı. Geçersiz olabilir.")
 
 
 @app.on_message(filters.command("unshort"))
@@ -75,22 +75,22 @@ async def unshort_url(bot: Client, message: Message):
 
     if len(message.command) < 2:
         return await message.reply_text(
-            "Please provide a shortened link.\n\n**Example:** `/unshort https://bit.ly/example`",
+            "Lütfen kısaltılmış bir bağlantı girin.\n\n**Örnek:** `/unshort https://bit.ly/example`",
             parse_mode=ParseMode.MARKDOWN,
         )
 
     try:
         final_url = await resolve_public_redirects(message.command[1])
-        markup = ikm([[ikb("View Final URL", url=final_url)]])
+        markup = ikm([[ikb("Son URL'yi Gör", url=final_url)]])
         await message.reply_text(
-            f"**Unshortened URL:**\n`{final_url}`",
+            f"**Açılmış URL:**\n`{final_url}`",
             reply_markup=markup,
             parse_mode=ParseMode.MARKDOWN,
         )
     except SecurityError as exc:
         await message.reply_text(
-            f"Blocked by security policy: `{exc}`",
+            f"Güvenlik politikası tarafından engellendi: `{exc}`",
             parse_mode=ParseMode.MARKDOWN,
         )
     except Exception:
-        await message.reply_text("Failed to unshorten the link. It may be broken or invalid.")
+        await message.reply_text("Bağlantı açılamadı. Bozuk veya geçersiz olabilir.")

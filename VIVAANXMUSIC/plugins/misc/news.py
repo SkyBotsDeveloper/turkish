@@ -347,7 +347,7 @@ def _select_local_fallback_items(items: list[NewsItem], topic: str) -> list[News
 async def fetch_latest_news(topic: str) -> list[NewsItem]:
     variants = _query_variants(topic)
     if not variants:
-        raise NewsFetchError("Please provide a topic after /news.")
+        raise NewsFetchError("/news komutundan sonra bir konu girin.")
 
     collected: list[NewsItem] = []
     seen_titles: set[str] = set()
@@ -389,20 +389,20 @@ async def fetch_latest_news(topic: str) -> list[NewsItem]:
         selected = _select_local_fallback_items(collected, topic)
     if not selected:
         raise NewsFetchError(
-            "No recent coverage from reliable sources was found for that topic."
+            "Bu konu için güvenilir kaynaklardan güncel haber bulunamadı."
         )
     return selected
 
 
 def build_news_message(topic: str, items: list[NewsItem]) -> str:
     lines = [
-        f"📰 <b>Latest News:</b> <code>{html.escape(topic)}</code>",
+        f"📰 <b>Son Haberler:</b> <code>{html.escape(topic)}</code>",
         "",
     ]
     for index, item in enumerate(items, start=1):
         lines.append(f"<b>{index}. {html.escape(item.title)}</b>")
-        lines.append(f"Source: <i>{html.escape(item.source)}</i>")
-        lines.append(f"Published: <code>{html.escape(item.published)}</code>")
+        lines.append(f"Kaynak: <i>{html.escape(item.source)}</i>")
+        lines.append(f"Yayınlandı: <code>{html.escape(item.published)}</code>")
         lines.append("")
     return "\n".join(lines).strip()
 
@@ -411,12 +411,12 @@ def build_news_message(topic: str, items: list[NewsItem]) -> str:
 async def news_command(client: Client, message: Message):
     if len(message.command) < 2:
         return await message.reply_text(
-            "Please provide a topic.\n\nExample: <code>/news bitcoin</code>",
+            "Lütfen bir konu girin.\n\nÖrnek: <code>/news bitcoin</code>",
             parse_mode=ParseMode.HTML,
         )
 
     topic = message.text.split(maxsplit=1)[1].strip()
-    status = await message.reply_text("Fetching the latest news...")
+    status = await message.reply_text("Son haberler alınıyor...")
 
     try:
         items = await fetch_latest_news(topic)
@@ -426,6 +426,6 @@ async def news_command(client: Client, message: Message):
             disable_web_page_preview=True,
         )
     except (httpx.HTTPError, ET.ParseError):
-        await status.edit_text("Failed to fetch the latest news right now.")
+        await status.edit_text("Son haberler şu anda alınamadı.")
     except NewsFetchError as exc:
         await status.edit_text(str(exc))

@@ -21,36 +21,36 @@ async def close_weather_http_client() -> None:
 
 def weather_code_to_text(code: int | None) -> str:
     mapping = {
-        0: "Clear sky",
-        1: "Mainly clear",
-        2: "Partly cloudy",
-        3: "Overcast",
-        45: "Fog",
-        48: "Depositing rime fog",
-        51: "Light drizzle",
-        53: "Moderate drizzle",
-        55: "Dense drizzle",
-        56: "Light freezing drizzle",
-        57: "Dense freezing drizzle",
-        61: "Slight rain",
-        63: "Moderate rain",
-        65: "Heavy rain",
-        66: "Light freezing rain",
-        67: "Heavy freezing rain",
-        71: "Slight snowfall",
-        73: "Moderate snowfall",
-        75: "Heavy snowfall",
-        77: "Snow grains",
-        80: "Slight rain showers",
-        81: "Moderate rain showers",
-        82: "Violent rain showers",
-        85: "Slight snow showers",
-        86: "Heavy snow showers",
-        95: "Thunderstorm",
-        96: "Thunderstorm with slight hail",
-        99: "Thunderstorm with heavy hail",
+        0: "Açık hava",
+        1: "Genelde açık",
+        2: "Parçalı bulutlu",
+        3: "Kapalı",
+        45: "Sis",
+        48: "Kırağılı sis",
+        51: "Hafif çisenti",
+        53: "Orta çisenti",
+        55: "Yoğun çisenti",
+        56: "Hafif dondurucu çisenti",
+        57: "Yoğun dondurucu çisenti",
+        61: "Hafif yağmur",
+        63: "Orta yağmur",
+        65: "Şiddetli yağmur",
+        66: "Hafif dondurucu yağmur",
+        67: "Şiddetli dondurucu yağmur",
+        71: "Hafif kar yağışı",
+        73: "Orta kar yağışı",
+        75: "Yoğun kar yağışı",
+        77: "Kar taneleri",
+        80: "Hafif sağanak",
+        81: "Orta sağanak",
+        82: "Şiddetli sağanak",
+        85: "Hafif kar sağanağı",
+        86: "Yoğun kar sağanağı",
+        95: "Gök gürültülü fırtına",
+        96: "Hafif dolulu gök gürültülü fırtına",
+        99: "Yoğun dolulu gök gürültülü fırtına",
     }
-    return mapping.get(code, "Unknown")
+    return mapping.get(code, "Bilinmiyor")
 
 
 def format_location(result: dict) -> str:
@@ -62,7 +62,7 @@ def format_location(result: dict) -> str:
 async def weather_command(client: Client, message: Message):
     if len(message.command) == 1:
         return await message.reply_text(
-            "<b>Usage:</b> <code>/weather city</code>\nExample: <code>/weather delhi</code>",
+            "<b>Kullanım:</b> <code>/weather şehir</code>\nÖrnek: <code>/weather istanbul</code>",
             parse_mode=enums.ParseMode.HTML,
         )
 
@@ -74,7 +74,7 @@ async def weather_command(client: Client, message: Message):
             params={
                 "name": query,
                 "count": 1,
-                "language": "en",
+                "language": "tr",
                 "format": "json",
             },
         )
@@ -84,7 +84,7 @@ async def weather_command(client: Client, message: Message):
 
         if not results:
             return await message.reply_text(
-                "Location not found. Please try a different city.",
+                "Konum bulunamadı. Lütfen farklı bir şehir deneyin.",
                 parse_mode=enums.ParseMode.HTML,
             )
 
@@ -106,7 +106,7 @@ async def weather_command(client: Client, message: Message):
 
         if not current:
             return await message.reply_text(
-                "Weather data is not available right now.",
+                "Hava durumu verisi şu anda kullanılamıyor.",
                 parse_mode=enums.ParseMode.HTML,
             )
 
@@ -114,16 +114,16 @@ async def weather_command(client: Client, message: Message):
         condition = html.escape(weather_code_to_text(current.get("weather_code")))
         weather_text = (
             f"<b>{location_name}</b> 🌍\n\n"
-            f"🌡️ <b>Temperature:</b> <code>{current.get('temperature_2m', 'N/A')} °C</code>\n"
-            f"🥵 <b>Feels like:</b> <code>{current.get('apparent_temperature', 'N/A')} °C</code>\n"
-            f"💧 <b>Humidity:</b> <code>{current.get('relative_humidity_2m', 'N/A')}%</code>\n"
-            f"💨 <b>Wind:</b> <code>{current.get('wind_speed_10m', 'N/A')} km/h</code>\n"
-            f"☁️ <b>Condition:</b> <i>{condition}</i>"
+            f"🌡️ <b>Sıcaklık:</b> <code>{current.get('temperature_2m', 'Yok')} °C</code>\n"
+            f"🥵 <b>Hissedilen:</b> <code>{current.get('apparent_temperature', 'Yok')} °C</code>\n"
+            f"💧 <b>Nem:</b> <code>{current.get('relative_humidity_2m', 'Yok')}%</code>\n"
+            f"💨 <b>Rüzgar:</b> <code>{current.get('wind_speed_10m', 'Yok')} km/h</code>\n"
+            f"☁️ <b>Durum:</b> <i>{condition}</i>"
         )
 
         await message.reply_text(weather_text, parse_mode=enums.ParseMode.HTML)
     except httpx.HTTPError:
         await message.reply_text(
-            "An error occurred while fetching the weather. Please try again later.",
+            "Hava durumu alınırken hata oluştu. Lütfen daha sonra tekrar deneyin.",
             parse_mode=enums.ParseMode.HTML,
         )

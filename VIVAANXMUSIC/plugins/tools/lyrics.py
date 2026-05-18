@@ -159,8 +159,8 @@ def _result_label(candidate: LyricsCandidate) -> str:
     title = _truncate_label(candidate.title, 22)
     artist = _truncate_label(candidate.artist, 14)
     if artist:
-        return f"{title} • {artist}"
-    return title or "Unknown Track"
+        return f"{title} - {artist}"
+    return title or "Bilinmeyen parça"
 
 
 def _build_results_markup(token: str, session: LyricsSearchSession) -> InlineKeyboardMarkup:
@@ -173,7 +173,7 @@ def _build_results_markup(token: str, session: LyricsSearchSession) -> InlineKey
         ]
         for index, candidate in enumerate(session.candidates[:10])
     ]
-    rows.append([InlineKeyboardButton("Close", callback_data="close")])
+    rows.append([InlineKeyboardButton("Kapat", callback_data="close")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -182,14 +182,14 @@ def _build_lyrics_markup(token: str, selected_index: int, page: int, total: int)
     if total > 1 and page > 0:
         nav_row.append(
             InlineKeyboardButton(
-                "‹ Prev",
+                "Önceki",
                 callback_data=f"lyrics_page:{token}:{selected_index}:{page - 1}",
             )
         )
     if total > 1 and page < (total - 1):
         nav_row.append(
             InlineKeyboardButton(
-                "Next ›",
+                "Sonraki",
                 callback_data=f"lyrics_page:{token}:{selected_index}:{page + 1}",
             )
         )
@@ -199,8 +199,8 @@ def _build_lyrics_markup(token: str, selected_index: int, page: int, total: int)
         rows.append(nav_row)
     rows.append(
         [
-            InlineKeyboardButton("Back", callback_data=f"lyrics_back:{token}"),
-            InlineKeyboardButton("Close", callback_data="close"),
+            InlineKeyboardButton("Geri", callback_data=f"lyrics_back:{token}"),
+            InlineKeyboardButton("Kapat", callback_data="close"),
         ]
     )
     return InlineKeyboardMarkup(rows)
@@ -208,10 +208,10 @@ def _build_lyrics_markup(token: str, selected_index: int, page: int, total: int)
 
 def _format_results_text(query: str, candidates: list[LyricsCandidate]) -> str:
     lines = [
-        "Lyrics search results",
-        f"Query: {query}",
+        "Şarkı sözü arama sonuçları",
+        f"Arama: {query}",
         "",
-        "Tap the matching song below.",
+        "Eşleşen şarkıyı aşağıdan seçin.",
     ]
     top = candidates[:5]
     if top:
@@ -250,12 +250,12 @@ def _chunk_lyrics(result: LyricsResult) -> list[str]:
         return []
 
     header = [
-        f"Lyrics: {_romanize_if_needed(result.title)}",
-        f"Artist: {_romanize_if_needed(result.artist)}",
+        f"Şarkı sözü: {_romanize_if_needed(result.title)}",
+        f"Sanatçı: {_romanize_if_needed(result.artist)}",
     ]
     if result.album:
-        header.append(f"Album: {_romanize_if_needed(result.album)}")
-    header.append(f"Source: {result.source}")
+        header.append(f"Albüm: {_romanize_if_needed(result.album)}")
+    header.append(f"Kaynak: {result.source}")
     header.append("")
     prefix = "\n".join(header)
 
@@ -290,8 +290,8 @@ def _fallback_result(candidate: LyricsCandidate) -> LyricsResult | None:
     if len(lyrics) < 80:
         return None
     return LyricsResult(
-        title=candidate.title or "Unknown Track",
-        artist=candidate.artist or "Unknown Artist",
+        title=candidate.title or "Bilinmeyen parça",
+        artist=candidate.artist or "Bilinmeyen sanatçı",
         album=candidate.album,
         lyrics=lyrics,
         source=(candidate.source or "FALLBACK").upper(),
@@ -303,7 +303,7 @@ def _render_chunk(chunks: list[str], page: int) -> str:
     chunk = chunks[page]
     if total == 1:
         return chunk
-    return f"Part {page + 1}/{total}\n\n{chunk}"
+    return f"Bölüm {page + 1}/{total}\n\n{chunk}"
 
 
 async def _edit_lyrics_message(
@@ -388,11 +388,11 @@ async def lyrics_command(client, message: Message):
     query = _get_query(message)
     if not query:
         return await message.reply_text(
-            "Use /lyrics song name or /lyrics some line from the song."
+            "/lyrics şarkı adı veya /lyrics şarkıdan bir satır kullanın."
         )
 
     await client.send_chat_action(message.chat.id, ChatAction.TYPING)
-    search_message = await message.reply_text("Searching matching songs...")
+    search_message = await message.reply_text("Eşleşen şarkılar aranıyor...")
 
     try:
         candidates = await search_lyrics_candidates(query)
@@ -402,8 +402,8 @@ async def lyrics_command(client, message: Message):
     filtered_candidates = _filter_candidates(candidates)
     if not filtered_candidates:
         return await search_message.edit_text(
-            "No reliable lyrics results were found for that query.\n"
-            "Try a clearer song name or a more unique lyric line."
+            "Bu arama için güvenilir şarkı sözü sonucu bulunamadı.\n"
+            "Daha net bir şarkı adı veya daha ayırt edici bir söz satırı deneyin."
         )
 
     _cleanup_cache()
@@ -430,40 +430,40 @@ async def lyrics_pick_callback(client, callback_query: CallbackQuery):
         _, token, index_text = callback_query.data.split(":")
         selected_index = int(index_text)
     except Exception:
-        return await callback_query.answer("Invalid lyrics selection.", show_alert=True)
+        return await callback_query.answer("Geçersiz şarkı sözü seçimi.", show_alert=True)
 
     session = LYRICS_RESULTS_CACHE.get(token)
     if not session:
         return await callback_query.answer(
-            "This lyrics search has expired. Search again.",
+            "Bu şarkı sözü araması sona erdi. Tekrar arayın.",
             show_alert=True,
         )
 
     if callback_query.from_user.id != session.requester_id:
         return await callback_query.answer(
-            "Only the user who searched can use these buttons.",
+            "Bu düğmeleri yalnızca aramayı yapan kullanıcı kullanabilir.",
             show_alert=True,
         )
 
     try:
         candidate = session.candidates[selected_index]
     except Exception:
-        return await callback_query.answer("Song selection is invalid.", show_alert=True)
+        return await callback_query.answer("Şarkı seçimi geçersiz.", show_alert=True)
 
-    await callback_query.answer("Fetching lyrics...")
+    await callback_query.answer("Şarkı sözleri alınıyor...")
     await client.send_chat_action(callback_query.message.chat.id, ChatAction.TYPING)
 
     result = await _resolve_result(candidate)
     if not result:
         return await callback_query.answer(
-            "Lyrics are temporarily unavailable for that selection.",
+            "Bu seçim için şarkı sözleri geçici olarak kullanılamıyor.",
             show_alert=True,
         )
 
     chunks = _chunk_lyrics(result)
     if not chunks:
         return await callback_query.answer(
-            "Lyrics are temporarily unavailable for that selection.",
+            "Bu seçim için şarkı sözleri geçici olarak kullanılamıyor.",
             show_alert=True,
         )
 
@@ -483,7 +483,7 @@ async def lyrics_pick_callback(client, callback_query: CallbackQuery):
     )
     if not ok:
         return await callback_query.answer(
-            "Lyrics delivery failed. Try another result.",
+            "Şarkı sözleri gönderilemedi. Başka bir sonuç deneyin.",
             show_alert=True,
         )
 
@@ -497,24 +497,24 @@ async def lyrics_page_callback(client, callback_query: CallbackQuery):
         selected_index = int(index_text)
         page = int(page_text)
     except Exception:
-        return await callback_query.answer("Invalid lyrics page.", show_alert=True)
+        return await callback_query.answer("Geçersiz şarkı sözü sayfası.", show_alert=True)
 
     session = LYRICS_RESULTS_CACHE.get(token)
     view = LYRICS_VIEW_CACHE.get(_view_key(token, selected_index))
     if not session or not view:
         return await callback_query.answer(
-            "This lyrics view has expired. Search again.",
+            "Bu şarkı sözü görünümü sona erdi. Tekrar arayın.",
             show_alert=True,
         )
 
     if callback_query.from_user.id != view.requester_id:
         return await callback_query.answer(
-            "Only the user who searched can use these buttons.",
+            "Bu düğmeleri yalnızca aramayı yapan kullanıcı kullanabilir.",
             show_alert=True,
         )
 
     if page < 0 or page >= len(view.chunks):
-        return await callback_query.answer("Invalid lyrics page.", show_alert=True)
+        return await callback_query.answer("Geçersiz şarkı sözü sayfası.", show_alert=True)
 
     ok = await _edit_lyrics_message(
         callback_query,
@@ -523,7 +523,7 @@ async def lyrics_page_callback(client, callback_query: CallbackQuery):
     )
     if not ok:
         return await callback_query.answer(
-            "Unable to open that lyrics page.",
+            "Bu şarkı sözü sayfası açılamadı.",
             show_alert=True,
         )
 
@@ -535,18 +535,18 @@ async def lyrics_back_callback(client, callback_query: CallbackQuery):
     try:
         _, token = callback_query.data.split(":")
     except ValueError:
-        return await callback_query.answer("Invalid request.", show_alert=True)
+        return await callback_query.answer("Geçersiz istek.", show_alert=True)
 
     session = LYRICS_RESULTS_CACHE.get(token)
     if not session:
         return await callback_query.answer(
-            "This lyrics search has expired. Search again.",
+            "Bu şarkı sözü araması sona erdi. Tekrar arayın.",
             show_alert=True,
         )
 
     if callback_query.from_user.id != session.requester_id:
         return await callback_query.answer(
-            "Only the user who searched can use these buttons.",
+            "Bu düğmeleri yalnızca aramayı yapan kullanıcı kullanabilir.",
             show_alert=True,
         )
 
@@ -557,6 +557,6 @@ async def lyrics_back_callback(client, callback_query: CallbackQuery):
     )
     if not ok:
         return await callback_query.answer(
-            "Unable to return to results.",
+            "Sonuçlara geri dönülemedi.",
             show_alert=True,
         )

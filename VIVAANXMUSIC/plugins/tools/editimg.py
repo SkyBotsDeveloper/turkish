@@ -13,10 +13,10 @@ from VIVAANXMUSIC.utils.free_ai import FreeAIError, edit_image_bytes
 
 
 EDIT_STATUS_MESSAGES = (
-    "Understanding your edit...",
-    "Working on your image...",
-    "Applying the changes...",
-    "Still editing, don't panic...",
+    "Düzenleme isteğiniz anlaşılıyor...",
+    "Görseliniz üzerinde çalışılıyor...",
+    "Değişiklikler uygulanıyor...",
+    "Düzenleme sürüyor, lütfen bekleyin...",
 )
 
 
@@ -88,15 +88,15 @@ async def edit_image_handler(client: Client, message: Message):
     prompt = get_prompt(message)
     if not prompt:
         return await message.reply_text(
-            "Reply to an image and add what you want changed.\n"
-            "Example: /editimg add sunglasses and make the background neon"
+            "Bir görsele yanıt verip neyin değişmesini istediğinizi yazın.\n"
+            "Örnek: /editimg güneş gözlüğü ekle ve arka planı neon yap"
         )
 
     replied_media = await get_replied_media(client, message)
     image_items = extract_image_items(replied_media)
     if not image_items:
         return await message.reply_text(
-            "Reply to an image, static sticker, or a small image album first."
+            "Önce bir görsele, statik çıkartmaya veya küçük bir görsel albümüne yanıt verin."
         )
 
     status = await message.reply_text(random.choice(EDIT_STATUS_MESSAGES))
@@ -116,11 +116,13 @@ async def edit_image_handler(client: Client, message: Message):
         photo = BytesIO(result)
         photo.name = "edited.png"
         await status.delete()
-        await message.reply_photo(photo=photo, caption=f"Edited image\n\nPrompt: {prompt}")
+        await message.reply_photo(
+            photo=photo, caption=f"Düzenlenen görsel\n\nİstem: {prompt}"
+        )
     except FreeAIError as exc:
         await status.edit(str(exc))
     except Exception as exc:
-        await status.edit(f"Error: {exc}")
+        await status.edit(f"Hata: {exc}")
     finally:
         for path in temp_paths:
             if path and os.path.exists(path):

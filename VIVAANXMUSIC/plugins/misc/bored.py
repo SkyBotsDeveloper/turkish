@@ -14,7 +14,7 @@ async def bored_command(client: Client, message: Message):
 
         if response.status_code != 200:
             return await message.reply_text(
-                "❌ Failed to fetch a fun activity. Try again later.",
+                "❌ Eğlenceli bir etkinlik alınamadı. Daha sonra tekrar deneyin.",
             )
 
         data = response.json()
@@ -22,14 +22,14 @@ async def bored_command(client: Client, message: Message):
 
         if activity:
             await message.reply_text(
-                f"😐 **Feeling bored?**\n\n🎯 **Try this:** `{activity}`",
+                f"😐 **Sıkıldın mı?**\n\n🎯 **Bunu dene:** `{activity}`",
                 parse_mode=ParseMode.MARKDOWN
             )
         else:
-            await message.reply_text("🤷 No activity found.")
+            await message.reply_text("🤷 Etkinlik bulunamadı.")
 
     except Exception as e:
         print(f"Bored API error: {e}")
         await message.reply_text(
-            "⚠️ Something went wrong while fetching boredom busters.",
+            "⚠️ Etkinlik önerisi alınırken bir şeyler ters gitti.",
         )

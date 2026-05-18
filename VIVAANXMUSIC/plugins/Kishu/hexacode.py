@@ -8,7 +8,7 @@ def hex_to_text(hex_string):
         text = bytes.fromhex(hex_string).decode("utf-8")
         return text
     except Exception as e:
-        return f"Error decoding hex: {str(e)}"
+        return f"Hex çözümlenirken hata: {str(e)}"
 
 
 def text_to_hex(text):
@@ -22,14 +22,14 @@ async def encode_text(_, message):
         hex_representation = text_to_hex(input_text)
 
         response_text = (
-            f"𝗜𝗻𝗽𝘂𝘁 𝗧𝗲𝘅𝘁 ➪\n{input_text}\n\n"
-            f"𝗛𝗲𝘅 𝗥𝗲𝗽𝗿𝗲𝘀𝗲𝗻𝘁𝗮𝘁𝗶𝗼𝗻 ➪\n{hex_representation}\n\n"
-            f"𝗕𝗬 ➪ @{BOT_USERNAME}"
+            f"Girdi metni ➪\n{input_text}\n\n"
+            f"Hex gösterimi ➪\n{hex_representation}\n\n"
+            f"Bot ➪ @{BOT_USERNAME}"
         )
 
         await message.reply_text(response_text)
     else:
-        await message.reply_text("Please provide text to encode.\nUsage: `/encode Hello`")
+        await message.reply_text("Kodlamak için metin girin.\nKullanım: `/encode Merhaba`")
 
 
 @app.on_message(filters.command("decode"))
@@ -39,11 +39,11 @@ async def decode_hex(_, message):
         decoded_text = hex_to_text(hex_input)
 
         response_text = (
-            f"𝗛𝗲𝘅 𝗜𝗻𝗽𝘂𝘁 ➪\n{hex_input}\n\n"
-            f"𝗗𝗲𝗰𝗼𝗱𝗲𝗱 𝗧𝗲𝘅𝘁 ➪\n{decoded_text}\n\n"
-            f"𝗕𝗬 ➪ @{BOT_USERNAME}"
+            f"Hex girdisi ➪\n{hex_input}\n\n"
+            f"Çözülen metin ➪\n{decoded_text}\n\n"
+            f"Bot ➪ @{BOT_USERNAME}"
         )
 
         await message.reply_text(response_text)
     else:
-        await message.reply_text("Please provide hex to decode.\nUsage: `/decode 48656c6c6f`")
+        await message.reply_text("Çözmek için hex girin.\nKullanım: `/decode 48656c6c6f`")

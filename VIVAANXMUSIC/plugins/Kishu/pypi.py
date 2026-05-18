@@ -12,7 +12,7 @@ def get_pypi_info(package_name):
         response.raise_for_status()
         return response.json()
     except Exception as e:
-        print(f"Error fetching PyPI information: {e}")
+        print(f"PyPI bilgisi alınırken hata: {e}")
         return None
 
 
@@ -20,7 +20,7 @@ def get_pypi_info(package_name):
 async def pypi_info_command(client, message):
     if len(message.command) < 2:
         return await message.reply_text(
-            "**❌ Please provide a Python package name.**\n\nExample: `/pypi requests`",
+            "**❌ Lütfen bir Python paket adı girin.**\n\nÖrnek: `/pypi requests`",
             parse_mode=ParseMode.MARKDOWN
         )
 
@@ -30,19 +30,19 @@ async def pypi_info_command(client, message):
     if pypi_info:
         info = pypi_info['info']
         project_urls = info.get('project_urls') or {}
-        project_url = project_urls.get('Homepage') or info.get('home_page') or 'N/A'
+        project_url = project_urls.get('Homepage') or info.get('home_page') or 'Yok'
 
         info_message = (
-            f"📦 **Package Name:** `{info['name']}`\n"
-            f"🆕 **Latest Version:** `{info['version']}`\n"
-            f"📝 **Description:** {info['summary'] or 'No description provided.'}\n"
-            f"🔗 **Project URL:** [Click here]({project_url})"
+            f"📦 **Paket adı:** `{info['name']}`\n"
+            f"🆕 **Son sürüm:** `{info['version']}`\n"
+            f"📝 **Açıklama:** {info['summary'] or 'Açıklama yok.'}\n"
+            f"🔗 **Proje URL:** [Buraya tıklayın]({project_url})"
         )
 
         await message.reply_text(info_message, parse_mode=ParseMode.MARKDOWN)
     else:
         await message.reply_text(
-            "**❌ Please provide a valid Python package name.**\n"
-            "It might be misspelled or not published on PyPI.",
+            "**❌ Lütfen geçerli bir Python paket adı girin.**\n"
+            "Yazım hatası olabilir veya PyPI üzerinde yayımlanmamış olabilir.",
             parse_mode=ParseMode.MARKDOWN
         )

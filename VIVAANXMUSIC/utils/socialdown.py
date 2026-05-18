@@ -26,7 +26,7 @@ HTTP_LIMITS = httpx.Limits(
 HTTP_HEADERS = {
     "User-Agent": (
         "VivaanXDownloader/1.0 "
-        "(+https://github.com/SkyBotsDeveloper/VivaanXmusic3.0)"
+        "(+https://github.com/SkyBotsDeveloper/turkish)"
     )
 }
 MAX_MEDIA_FILES = 8
@@ -248,7 +248,7 @@ def _validate_source_url(url: str, platform: str) -> str:
 def _extract_x_status_id(url: str) -> str:
     match = X_STATUS_PATTERN.search(url)
     if not match:
-        raise SocialDownloadError("Invalid X/Twitter status URL.")
+        raise SocialDownloadError("Geçersiz X/Twitter durum URL'si.")
     return match.group(1)
 
 
@@ -283,7 +283,7 @@ def _bundle_from_cobalt_payload(payload, source_name: str) -> SocialDownloadBund
     status = str(payload.get("status") or "").lower()
     if status == "error":
         error = payload.get("error") or {}
-        message = error.get("code") or payload.get("text") or "Downloader API failed."
+        message = error.get("code") or payload.get("text") or "İndirme API'si başarısız oldu."
         raise SocialDownloadError(str(message))
 
     title = _safe_filename(
@@ -426,7 +426,7 @@ def _build_page_metadata_from_html(source_url: str, html: str) -> PageMetadata:
     if site_name:
         lines.append(f"Platform: {site_name}")
     if title:
-        lines.append(f"Title: {title}")
+        lines.append(f"Başlık: {title}")
     if description and description != title:
         lines.extend(["", description])
 
@@ -531,7 +531,7 @@ async def _build_youtube_oembed_note(client: httpx.AsyncClient, source_url: str)
     if provider_name:
         lines.append(f"Platform: {provider_name}")
     if title:
-        lines.append(f"Title: {title}")
+        lines.append(f"Başlık: {title}")
     if author_name:
         lines.append(f"Author: {author_name}")
     return "\n".join(lines).strip()
@@ -654,12 +654,12 @@ async def _fetch_via_tracker_instances(
             break
 
     details = "\n".join(failures[:3])
-    raise SocialDownloadError(details or "No public no-auth cobalt instance responded.")
+    raise SocialDownloadError(details or "Kimlik doğrulama gerektirmeyen herkese açık cobalt örneği yanıt vermedi.")
 
 
 def _bundle_from_fixtweet_payload(data, endpoint_name: str, status_id: str) -> SocialDownloadBundle:
     if int(data.get("code") or 0) != 200:
-        raise SocialDownloadError(str(data.get("message") or f"{endpoint_name} lookup failed."))
+        raise SocialDownloadError(str(data.get("message") or f"{endpoint_name} sorgusu başarısız oldu."))
 
     tweet = data.get("tweet") or {}
     media = tweet.get("media") or {}
@@ -671,7 +671,7 @@ def _bundle_from_fixtweet_payload(data, endpoint_name: str, status_id: str) -> S
         or ""
     ).strip()
     raw_text = _strip_urls_from_text(raw_text)
-    author_name = _clean_text(author.get("name")) or "Unknown"
+    author_name = _clean_text(author.get("name")) or "Bilinmiyor"
     author_handle = _clean_text(author.get("screen_name"))
     author_line = author_name
     if author_handle:
@@ -753,7 +753,7 @@ def _bundle_from_fixtweet_payload(data, endpoint_name: str, status_id: str) -> S
                 ],
                 note_text=note_text,
             )
-        raise SocialDownloadError(f"No direct media found in that X post via {endpoint_name}.")
+        raise SocialDownloadError(f"{endpoint_name} üzerinden bu X gönderisinde doğrudan medya bulunamadı.")
     return SocialDownloadBundle(
         title=title,
         source=endpoint_name,
@@ -764,10 +764,10 @@ def _bundle_from_fixtweet_payload(data, endpoint_name: str, status_id: str) -> S
 
 def _bundle_from_vxtwitter_payload(data, endpoint_name: str, status_id: str) -> SocialDownloadBundle:
     if not isinstance(data, dict):
-        raise SocialDownloadError(f"{endpoint_name} returned an invalid response.")
+        raise SocialDownloadError(f"{endpoint_name} geçersiz yanıt döndürdü.")
 
     raw_text = _strip_urls_from_text(data.get("text"))
-    author_name = _clean_text(data.get("user_name")) or "Unknown"
+    author_name = _clean_text(data.get("user_name")) or "Bilinmiyor"
     author_handle = _clean_text(data.get("user_screen_name"))
     author_line = author_name
     if author_handle:
@@ -851,7 +851,7 @@ def _bundle_from_vxtwitter_payload(data, endpoint_name: str, status_id: str) -> 
                 ],
                 note_text=note_text,
             )
-        raise SocialDownloadError(f"No direct media found in that X post via {endpoint_name}.")
+        raise SocialDownloadError(f"{endpoint_name} üzerinden bu X gönderisinde doğrudan medya bulunamadı.")
 
     return SocialDownloadBundle(
         title=title,
@@ -928,7 +928,7 @@ async def _fetch_x_via_oembed(
         headers=HTTP_HEADERS,
         params={"url": source_url, "omit_script": 1, "dnt": 1},
     )
-    author_name = _clean_text(data.get("author_name")) or "Unknown"
+    author_name = _clean_text(data.get("author_name")) or "Bilinmiyor"
     html = str(data.get("html") or "")
     text_match = re.search(r"<p[^>]*>(.*?)</p>", html, re.IGNORECASE | re.DOTALL)
     post_text = _strip_urls_from_text(_clean_html_text(text_match.group(1) if text_match else ""))
@@ -970,7 +970,7 @@ async def _fetch_tiktok_via_tikwm(
     response.raise_for_status()
     payload = response.json()
     if int(payload.get("code") or -1) != 0:
-        raise SocialDownloadError(str(payload.get("msg") or "TikWM lookup failed."))
+        raise SocialDownloadError(str(payload.get("msg") or "TikWM sorgusu başarısız oldu."))
 
     data = payload.get("data") or {}
     title = _safe_filename(data.get("title") or "TikTok Video", "TikTok Video")
@@ -978,7 +978,7 @@ async def _fetch_tiktok_via_tikwm(
     author = data.get("author") or {}
     author_name = _clean_text(author.get("nickname"))
     author_handle = _clean_text(author.get("unique_id"))
-    author_line = author_name or "Unknown"
+    author_line = author_name or "Bilinmiyor"
     if author_handle:
         author_line += f" (@{author_handle})"
     duration = data.get("duration")
@@ -1209,7 +1209,7 @@ async def download_bundle_files(bundle: SocialDownloadBundle) -> tuple[str, list
                     downloads.append((file_path, media_kind))
 
             if not downloads:
-                raise SocialDownloadError("No media could be downloaded from that link.")
+                raise SocialDownloadError("Bu bağlantıdan medya indirilemedi.")
             return temp_dir, downloads
         except Exception:
             shutil.rmtree(temp_dir, ignore_errors=True)

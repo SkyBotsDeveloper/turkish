@@ -60,13 +60,13 @@ async def start_pm(client, message: Message, _):
         if name.startswith("sud"):
             await sudoers_list(client=client, message=message, _=_)
             if await is_on_off(2):
-                username = f"@{message.from_user.username}" if message.from_user.username else "(none)"
+                username = f"@{message.from_user.username}" if message.from_user.username else "(yok)"
                 await app.send_message(
                     chat_id=config.LOGGER_ID,
                     text=(
-                        f"{message.from_user.mention} ᴊᴜsᴛ sᴛᴀʀᴛᴇᴅ ᴛʜᴇ ʙᴏᴛ ᴛᴏ ᴄʜᴇᴄᴋ <b>sᴜᴅᴏʟɪsᴛ</b>.\n\n"
-                        f"<b>ᴜsᴇʀ ɪᴅ :</b> <code>{message.from_user.id}</code>\n"
-                        f"<b>ᴜsᴇʀɴᴀᴍᴇ :</b> {username}"
+                        f"{message.from_user.mention} <b>sudo listesini</b> kontrol etmek için botu başlattı.\n\n"
+                        f"<b>Kullanıcı ID :</b> <code>{message.from_user.id}</code>\n"
+                        f"<b>Kullanıcı adı :</b> {username}"
                     ),
                 )
             return
@@ -80,17 +80,17 @@ async def start_pm(client, message: Message, _):
                 data = await results.next()
                 result = (data.get("result") or [None])[0]
                 if not result:
-                    await m.edit_text("No results found.")
+                    await m.edit_text("Sonuç bulunamadı.")
                     return
 
-                title = result.get("title") or "Unknown"
-                duration = result.get("duration") or "Unknown"
-                views = (result.get("viewCount") or {}).get("short") or "Unknown"
+                title = result.get("title") or "Bilinmiyor"
+                duration = result.get("duration") or "Bilinmiyor"
+                views = (result.get("viewCount") or {}).get("short") or "Bilinmiyor"
                 thumbnail = ((result.get("thumbnails") or [{}])[0].get("url") or "").split("?")[0]
                 channellink = (result.get("channel") or {}).get("link") or "https://youtube.com"
-                channel = (result.get("channel") or {}).get("name") or "Unknown"
+                channel = (result.get("channel") or {}).get("name") or "Bilinmiyor"
                 link = result.get("link") or query
-                published = result.get("publishedTime") or "Unknown"
+                published = result.get("publishedTime") or "Bilinmiyor"
 
                 searched_text = _["start_6"].format(title, duration, views, published, channellink, channel, app.mention)
                 key = InlineKeyboardMarkup(
@@ -110,17 +110,17 @@ async def start_pm(client, message: Message, _):
                 )
 
                 if await is_on_off(2):
-                    username = f"@{message.from_user.username}" if message.from_user.username else "(none)"
+                    username = f"@{message.from_user.username}" if message.from_user.username else "(yok)"
                     await app.send_message(
                         chat_id=config.LOGGER_ID,
                         text=(
-                            f"{message.from_user.mention} ᴊᴜsᴛ sᴛᴀʀᴛᴇᴅ ᴛʜᴇ ʙᴏᴛ ᴛᴏ ᴄʜᴇᴄᴋ <b>ᴛʀᴀᴄᴋ ɪɴғᴏʀᴍᴀᴛɪᴏɴ</b>.\n\n"
-                            f"<b>ᴜsᴇʀ ɪᴅ :</b> <code>{message.from_user.id}</code>\n"
-                            f"<b>ᴜsᴇʀɴᴀᴍᴇ :</b> {username}"
+                            f"{message.from_user.mention} <b>parça bilgisini</b> kontrol etmek için botu başlattı.\n\n"
+                            f"<b>Kullanıcı ID :</b> <code>{message.from_user.id}</code>\n"
+                            f"<b>Kullanıcı adı :</b> {username}"
                         ),
                     )
             except Exception as e:
-                await m.edit_text(f"Error: {e}")
+                await m.edit_text(f"Hata: {e}")
             return
 
     out = private_panel(_)
@@ -143,13 +143,13 @@ async def start_pm(client, message: Message, _):
     )
 
     if await is_on_off(2):
-        username = f"@{message.from_user.username}" if message.from_user.username else "(none)"
+        username = f"@{message.from_user.username}" if message.from_user.username else "(yok)"
         await app.send_message(
             chat_id=config.LOGGER_ID,
             text=(
-                f"{message.from_user.mention} ᴊᴜsᴛ sᴛᴀʀᴛᴇᴅ ᴛʜᴇ ʙᴏᴛ.\n\n"
-                f"<b>ᴜsᴇʀ ɪᴅ :</b> <code>{message.from_user.id}</code>\n"
-                f"<b>ᴜsᴇʀɴᴀᴍᴇ :</b> {username}"
+                f"{message.from_user.mention} botu başlattı.\n\n"
+                f"<b>Kullanıcı ID :</b> <code>{message.from_user.id}</code>\n"
+                f"<b>Kullanıcı adı :</b> {username}"
             ),
         )
 

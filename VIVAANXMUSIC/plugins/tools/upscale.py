@@ -47,9 +47,9 @@ def get_image_target(message: Message):
 async def upscale_image(client, message: Message):
     file_id, mime_type = get_image_target(message)
     if not file_id:
-        return await message.reply_text("Please reply to an image.")
+        return await message.reply_text("Lütfen bir görsele yanıt verin.")
 
-    status = await message.reply_text("Enhancing image...")
+    status = await message.reply_text("Görsel iyileştiriliyor...")
     file_path = None
     try:
         file_path = await client.download_media(file_id)
@@ -66,11 +66,11 @@ async def upscale_image(client, message: Message):
         document = BytesIO(result_bytes)
         document.name = "enhanced.png"
         await status.delete()
-        await message.reply_document(document=document, caption="Enhanced image")
+        await message.reply_document(document=document, caption="İyileştirilmiş görsel")
     except FreeAIError as exc:
         await status.edit(str(exc))
     except Exception as exc:
-        await status.edit(f"Error: {exc}")
+        await status.edit(f"Hata: {exc}")
     finally:
         if file_path and os.path.exists(file_path):
             os.remove(file_path)
@@ -80,9 +80,9 @@ async def upscale_image(client, message: Message):
 async def draw_image(_, message: Message):
     query = get_prompt(message)
     if not query:
-        return await message.reply_text("Please reply or provide text.")
+        return await message.reply_text("Lütfen yanıt verin veya metin yazın.")
 
-    status = await message.reply_text("Generating image...")
+    status = await message.reply_text("Görsel oluşturuluyor...")
     try:
         result_bytes = await generate_image(query)
         photo = BytesIO(result_bytes)
@@ -92,4 +92,4 @@ async def draw_image(_, message: Message):
     except FreeAIError as exc:
         await status.edit(str(exc))
     except Exception as exc:
-        await status.edit(f"Error: {exc}")
+        await status.edit(f"Hata: {exc}")

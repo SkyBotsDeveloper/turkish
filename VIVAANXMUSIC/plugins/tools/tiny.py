@@ -11,22 +11,22 @@ from VIVAANXMUSIC.security import build_subprocess_env
 async def tiny_sticker(client, message):
     reply = message.reply_to_message
     if not (reply and reply.sticker):
-        await message.reply("Please reply to a sticker")
+        await message.reply("Lütfen bir çıkartmaya yanıt verin.")
         return
-    kontol = await message.reply("Processing please wait")
+    kontol = await message.reply("İşleniyor, lütfen bekleyin.")
     await kontol.edit_text("🐾")
 
     try:
         ik = await app.download_media(reply)
     except Exception as e:
-        await kontol.edit_text(f"❌ Failed to download sticker.\nError: {e}")
+        await kontol.edit_text(f"Çıkartma indirilemedi.\nHata: {e}")
         return
     im1 = Image.open("VIVAANXMUSIC/assets/tiny.png")
     if ik.endswith(".tgs"):
         try:
             await app.download_media(reply, "wel2.tgs")
         except Exception as e:
-            await kontol.edit_text(f"❌ Failed to download animated sticker.\nError: {e}")
+            await kontol.edit_text(f"Animasyonlu çıkartma indirilemedi.\nHata: {e}")
             try:
                 os.remove(ik)
             except Exception:

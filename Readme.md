@@ -41,11 +41,11 @@
 
 
 <p align="center">
-  <a href="https://github.com/SkyBotsDeveloper/VivaanXmusic3.0/stargazers"><img src="https://img.shields.io/github/stars/SkyBotsDeveloper/VivaanXmusic3.0?style=flat-square"/></a>
-  <a href="https://github.com/SkyBotsDeveloper/VivaanXmusic3.0/network/members"><img src="https://img.shields.io/github/forks/SkyBotsDeveloper/VivaanXmusic3.0?style=flat-square"/></a>
-  <a href="https://github.com/SkyBotsDeveloper/VivaanXmusic3.0/issues"><img src="https://img.shields.io/github/issues/SkyBotsDeveloper/VivaanXmusic3.0?style=flat-square"/></a>
-  <a href="https://github.com/SkyBotsDeveloper/VivaanXmusic3.0/commits/main"><img src="https://img.shields.io/github/last-commit/SkyBotsDeveloper/VivaanXmusic3.0?style=flat-square"/></a>
-  <a href="https://github.com/SkyBotsDeveloper/VivaanXmusic3.0/actions"><img src="https://img.shields.io/badge/CI-Status-grey?style=flat-square"/></a>
+  <a href="https://github.com/SkyBotsDeveloper/turkish/stargazers"><img src="https://img.shields.io/github/stars/SkyBotsDeveloper/turkish?style=flat-square"/></a>
+  <a href="https://github.com/SkyBotsDeveloper/turkish/network/members"><img src="https://img.shields.io/github/forks/SkyBotsDeveloper/turkish?style=flat-square"/></a>
+  <a href="https://github.com/SkyBotsDeveloper/turkish/issues"><img src="https://img.shields.io/github/issues/SkyBotsDeveloper/turkish?style=flat-square"/></a>
+  <a href="https://github.com/SkyBotsDeveloper/turkish/commits/main"><img src="https://img.shields.io/github/last-commit/SkyBotsDeveloper/turkish?style=flat-square"/></a>
+  <a href="https://github.com/SkyBotsDeveloper/turkish/actions"><img src="https://img.shields.io/badge/CI-Status-grey?style=flat-square"/></a>
 </p>
 
 ## 🌟 What is VivaanXMusic?
@@ -213,8 +213,8 @@ sudo apt install -y nodejs
 npm install -g npm
 
 ### Step 2: Clone Repo
-git clone https://github.com/SkyBotsDeveloper/VivaanXmusic3.0
-cd VivaanXmusic3.0
+git clone https://github.com/SkyBotsDeveloper/turkish
+cd turkish
 tmux new -s Vivaan
 
 ### Step 3: Setup & Run
@@ -228,7 +228,7 @@ bash start   # Start bot
 tmux detach         # Use Ctrl+B, then D
 tmux attach-session -t Vivaan # Attach to Running Bot session
 tmux kill-session -t Vivaan # to kill the running bot session
-rm -rf VivaanXmusic3.0 # Uninstall the repo
+rm -rf turkish # Uninstall the repo
 ```
 
   </details>
@@ -245,8 +245,8 @@ rm -rf VivaanXmusic3.0 # Uninstall the repo
 
 ```bash
 ### Step 1: Clone Repo
-git clone https://github.com/SkyBotsDeveloper/VivaanXmusic3.0
-cd VivaanXmusic3.0
+git clone https://github.com/SkyBotsDeveloper/turkish
+cd turkish
 
 ### Step 2: Create .env File
 nano .env
@@ -277,7 +277,7 @@ docker rmi vivaanxmusic      # Remove image
 | Platform                | Deploy Link                                                                                                                                                                                               |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🔑 **Generate Session** | <a href="https://t.me/SessionBuilderbot"><img src="https://img.shields.io/badge/Session%20-Generator-blue?style=for-the-badge&logo=telegram"/></a>                                                    |
-| 🌍 **Heroku Deploy**    | <a href="http://dashboard.heroku.com/new?template=https://github.com/SkyBotsDeveloper/VivaanXmusic3.0"><img src="https://img.shields.io/badge/Deploy%20to-Heroku-purple?style=for-the-badge&logo=heroku"/></a> |
+| 🌍 **Heroku Deploy**    | <a href="http://dashboard.heroku.com/new?template=https://github.com/SkyBotsDeveloper/turkish"><img src="https://img.shields.io/badge/Deploy%20to-Heroku-purple?style=for-the-badge&logo=heroku"/></a> |
 
 
 

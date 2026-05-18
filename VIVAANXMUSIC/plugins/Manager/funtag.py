@@ -21,16 +21,16 @@ async def mention_members(client, message, message_pool, stop_cmd):
     chat_id = message.chat.id
 
     if message.chat.type == ChatType.PRIVATE:
-        return await message.reply_text("❗ ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ ᴡᴏʀᴋs ᴏɴʟʏ ɪɴ ɢʀᴏᴜᴘs.")
+        return await message.reply_text("❗ Bu komut yalnızca gruplarda çalışır.")
 
     if not await is_admin(message):
-        return await message.reply_text("🚫 ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ ᴜsᴇ ᴛʜɪs ᴄᴏᴍᴍᴀɴᴅ.")
+        return await message.reply_text("🚫 Bu komutu yalnızca yöneticiler kullanabilir.")
 
     if chat_id in spam_chats:
         stop_command = active_tags.get(chat_id, "tagstop")
         return await message.reply_text(
-            f"⚠️ ᴀ ᴛᴀɢɢɪɴɢ sᴇssɪᴏɴ ɪs ᴀʟʀᴇᴀᴅʏ ʀᴜɴɴɪɴɢ.\n"
-            f"➤ ᴜsᴇ /{stop_command} ᴛᴏ sᴛᴏᴘ ɪᴛ."
+            f"⚠️ Bir etiketleme oturumu zaten çalışıyor.\n"
+            f"➤ Durdurmak için /{stop_command} kullanın."
         )
 
     spam_chats.add(chat_id)
@@ -52,12 +52,12 @@ async def mention_members(client, message, message_pool, stop_cmd):
             except FloodWait as e:
                 await asyncio.sleep(e.value)
             except Exception as e:
-                print(f"Error tagging user: {e}")
+                print(f"Kullanıcı etiketlenirken hata oluştu: {e}")
                 continue
     finally:
         spam_chats.discard(chat_id)
         active_tags.pop(chat_id, None)
-        await client.send_message(chat_id, "✅ ᴛᴀɢɢɪɴɢ sᴇssɪᴏɴ ᴇɴᴅᴇᴅ.")
+        await client.send_message(chat_id, "✅ Etiketleme oturumu sona erdi.")
 
 @app.on_message(filters.command("gntag", prefixes=["/", "!"]))
 async def gntag(client, message):
@@ -88,11 +88,11 @@ async def stop_tagging(client, message):
     chat_id = message.chat.id
 
     if not await is_admin(message):
-        return await message.reply_text("🚫 ᴏɴʟʏ ᴀᴅᴍɪɴs ᴄᴀɴ sᴛᴏᴘ ᴛᴀɢɢɪɴɢ.")
+        return await message.reply_text("🚫 Etiketlemeyi yalnızca yöneticiler durdurabilir.")
 
     if chat_id not in spam_chats:
-        return await message.reply_text("⚠️ ɴᴏ ᴀᴄᴛɪᴠᴇ ᴛᴀɢɢɪɴɢ sᴇssɪᴏɴ ғᴏᴜɴᴅ.")
+        return await message.reply_text("⚠️ Aktif etiketleme oturumu bulunamadı.")
 
     spam_chats.discard(chat_id)
     active_tags.pop(chat_id, None)
-    await message.reply_text("✅ ᴍᴇɴᴛɪᴏɴɪɴɢ sᴛᴏᴘᴘᴇᴅ sᴜᴄᴄᴇssғᴜʟʟʏ.")
+    await message.reply_text("✅ Etiketleme başarıyla durduruldu.")

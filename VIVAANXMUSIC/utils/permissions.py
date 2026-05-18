@@ -65,11 +65,11 @@ async def extract_user_and_reason(
         reason = message.text.split(None, 1)[1] if len(message.command) > 1 else None
     else:
         if len(message.command) < 2:
-            await message.reply_text("Specify a user or reply to someone.")
+            await message.reply_text("Bir kullanıcı belirtin veya birine yanıt verin.")
             return None, None, None
         target_user = await _resolve_user(client, message.command[1])
         if not target_user:
-            await message.reply_text("I can’t find that user.")
+            await message.reply_text("Bu kullanıcıyı bulamıyorum.")
             return None, None, None
         reason = message.text.partition(message.command[1])[2].strip() or None
 
@@ -87,11 +87,11 @@ async def extract_user_and_title(
         title = message.text.split(None, 1)[1] if len(message.command) > 1 else None
     else:
         if len(message.command) < 2:
-            await message.reply_text("Specify a user or reply to someone.")
+            await message.reply_text("Bir kullanıcı belirtin veya birine yanıt verin.")
             return None, None, None
         target_user = await _resolve_user(client, message.command[1])
         if not target_user:
-            await message.reply_text("I can’t find that user.")
+            await message.reply_text("Bu kullanıcıyı bulamıyorum.")
             return None, None, None
         title = message.text.partition(message.command[1])[2].strip() or None
 
@@ -144,7 +144,7 @@ async def user_has_permission(
         has_perm = False
 
     if not has_perm:
-        who = "I" if is_bot else "You"
-        txt = f"{who} don’t have the right **{permission}** in **{chat_title}**."
+        who = "Benim" if is_bot else "Sizin"
+        txt = f"{who} **{chat_title}** içinde **{permission}** yetkisi yok."
         return False, txt
     return True, None

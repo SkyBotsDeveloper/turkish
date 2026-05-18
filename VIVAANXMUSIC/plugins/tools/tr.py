@@ -11,7 +11,7 @@ async def translate(_, message: Message):
     reply = message.reply_to_message
 
     if not reply or not (reply.text or reply.caption):
-        return await message.reply_text("📌 ʀᴇᴘʟʏ ᴛᴏ ᴀ ᴛᴇxᴛ ᴏʀ ᴄᴀᴘᴛɪᴏɴ ᴛᴏ ᴛʀᴀɴsʟᴀᴛᴇ.")
+        return await message.reply_text("Çevirmek için bir metne veya açıklamaya yanıt verin.")
 
     content = reply.text or reply.caption
 
@@ -24,13 +24,13 @@ async def translate(_, message: Message):
             target_lang = arg
     except IndexError:
         source_lang = await translator.detect(content)
-        target_lang = "en"
+        target_lang = "tr"
 
     try:
         result = await translator(content, sourcelang=source_lang, targetlang=target_lang)
         await message.reply_text(
-            f"🌐 **ᴛʀᴀɴsʟᴀᴛᴇᴅ:** `{source_lang}` ➜ `{target_lang}`\n\n"
+            f"**Çeviri:** `{source_lang}` -> `{target_lang}`\n\n"
             f"`{result.text}`"
         )
     except Exception as e:
-        await message.reply_text(f"❌ **ᴛʀᴀɴsʟᴀᴛɪᴏɴ ꜰᴀɪʟᴇᴅ:** `{str(e)}`")
+        await message.reply_text(f"**Çeviri başarısız:** `{str(e)}`")

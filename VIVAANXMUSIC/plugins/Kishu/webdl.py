@@ -70,24 +70,24 @@ def download_website(url: str) -> str:
 async def web_download(client: Client, message: Message):
     if len(message.command) < 2:
         return await message.reply_text(
-            "Please enter a valid URL.\n\nExample: `/webdl https://example.com`",
+            "Lütfen geçerli bir URL girin.\n\nÖrnek: `/webdl https://example.com`",
             parse_mode=enums.ParseMode.MARKDOWN,
         )
 
     url = message.command[1]
-    status_msg = await message.reply_text("Downloading website source...")
+    status_msg = await message.reply_text("Web sitesi kaynağı indiriliyor...")
 
     try:
         source_code = await asyncio.to_thread(download_website, url)
     except SecurityError as exc:
         await status_msg.edit_text(
-            f"Blocked by security policy: `{exc}`",
+            f"Güvenlik politikası tarafından engellendi: `{exc}`",
             parse_mode=enums.ParseMode.MARKDOWN,
         )
         return
     except requests.RequestException as exc:
         await status_msg.edit_text(
-            f"Failed to download source code: `{exc}`",
+            f"Kaynak kodu indirilemedi: `{exc}`",
             parse_mode=enums.ParseMode.MARKDOWN,
         )
         return
@@ -106,12 +106,12 @@ async def web_download(client: Client, message: Message):
 
         await message.reply_document(
             document=temp_path,
-            caption=f"Source code of: `{url}`",
+            caption=f"Kaynak kodu: `{url}`",
             parse_mode=enums.ParseMode.MARKDOWN,
         )
     except Exception as exc:
         await message.reply_text(
-            f"Failed to send the file: `{exc}`",
+            f"Dosya gönderilemedi: `{exc}`",
             parse_mode=enums.ParseMode.MARKDOWN,
         )
     finally:

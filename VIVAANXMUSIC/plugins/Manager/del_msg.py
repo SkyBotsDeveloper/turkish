@@ -34,8 +34,8 @@ log = _LOGGER_FACTORY(__name__)
 def _confirm_kb(cmd: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([
         [
-            InlineKeyboardButton("Yes", callback_data=f"{cmd}_yes"),
-            InlineKeyboardButton("No", callback_data=f"{cmd}_no"),
+            InlineKeyboardButton("Evet", callback_data=f"{cmd}_yes"),
+            InlineKeyboardButton("Hayır", callback_data=f"{cmd}_no"),
         ]
     ])
 
@@ -54,7 +54,7 @@ async def _safe_edit(cb: CallbackQuery, text: str):
     except Exception as e:
         log.error("Unexpected edit error: %s", e)
         try:
-            await cb.answer("Operation finished.", show_alert=False)
+            await cb.answer("İşlem tamamlandı.", show_alert=False)
         except Exception:
             pass
         return False
@@ -64,20 +64,20 @@ async def _safe_edit(cb: CallbackQuery, text: str):
 async def deleteall_command(client, message: Message):
     ok, owner = await is_owner_or_sudoer(client, message.chat.id, message.from_user.id)
     if not ok:
-        owner_mention = mention(owner.id, owner.first_name) if owner else "the owner"
+        owner_mention = mention(owner.id, owner.first_name) if owner else "grup sahibi"
         return await message.reply_text(
-            f"Sorry {message.from_user.mention}, only {owner_mention} can use /deleteall."
+            f"Üzgünüm {message.from_user.mention}, /deleteall komutunu yalnızca {owner_mention} kullanabilir."
         )
 
     bot_member = await client.get_chat_member(message.chat.id, client.me.id)
     priv = bot_member.privileges
     if not (priv.can_delete_messages and priv.can_invite_users and priv.can_promote_members):
         return await message.reply_text(
-            "I need to be admin with delete_messages, invite_users & promote_members."
+            "delete_messages, invite_users ve promote_members yetkilerine sahip yönetici olmam gerekiyor."
         )
 
     await message.reply(
-        f"{message.from_user.mention}, confirm delete all messages?",
+        f"{message.from_user.mention}, tüm mesajların silinmesini onaylıyor musunuz?",
         reply_markup=_confirm_kb("deleteall")
     )
 
@@ -90,13 +90,13 @@ async def deleteall_callback(client, callback: CallbackQuery):
 
     ok, _ = await is_owner_or_sudoer(client, chat_id, uid)
     if not ok:
-        return await callback.answer("Only the group owner can confirm.", show_alert=True)
+        return await callback.answer("Yalnızca grup sahibi onaylayabilir.", show_alert=True)
 
     if ans == "no":
-        await _safe_edit(callback, "Delete all canceled.")
+        await _safe_edit(callback, "Tümünü silme iptal edildi.")
         return
 
-    await _safe_edit(callback, "⏳ Deleting all messages...")
+    await _safe_edit(callback, "⏳ Tüm mesajlar siliniyor...")
 
     assistant = await get_assistant(chat_id)
     ass_me = await assistant.get_me()
@@ -112,11 +112,11 @@ async def deleteall_callback(client, callback: CallbackQuery):
             await assistant.join_chat(link.invite_link)
             await asyncio.sleep(1)
         except ChatAdminRequired:
-            await _safe_edit(callback, "Failed to invite assistant: missing invite permission.")
+            await _safe_edit(callback, "Yardımcı davet edilemedi: davet yetkisi eksik.")
             return
         except Exception as e:
             log.error("Invite assistant error: %s", e)
-            await _safe_edit(callback, f"Failed to add assistant: {e}")
+            await _safe_edit(callback, f"Yardımcı eklenemedi: {e}")
             return
 
     try:
@@ -125,16 +125,16 @@ async def deleteall_callback(client, callback: CallbackQuery):
             privileges=ChatAdministratorRights(can_delete_messages=True)
         )
     except ChatAdminRequired:
-        await _safe_edit(callback, "Failed to promote assistant: missing promote permission.")
+        await _safe_edit(callback, "Yardımcı terfi ettirilemedi: terfi yetkisi eksik.")
         return
     except Exception as e:
         log.error("Promote assistant error: %s", e)
-        await _safe_edit(callback, f"Failed to promote assistant: {e}")
+        await _safe_edit(callback, f"Yardımcı terfi ettirilemedi: {e}")
         return
 
     try:
         deleted_count: int = await assistant.delete_chat_history(chat_id, revoke=True)
-        await _safe_edit(callback, f"✅ Deleted {deleted_count} messages successfully.")
+        await _safe_edit(callback, f"✅ {deleted_count} mesaj başarıyla silindi.")
         try:
             await client.promote_chat_member(chat_id, ass_id, privileges=ChatAdministratorRights())
         except Exception as e:
@@ -145,7 +145,7 @@ async def deleteall_callback(client, callback: CallbackQuery):
             pass
         return
     except ChatAdminRequired:
-        await _safe_edit(callback, "⚠️ Cannot clear full history via API (missing admin rights). Falling back to batch deletion...")
+        await _safe_edit(callback, "⚠️ API ile tüm geçmiş temizlenemiyor (yönetici yetkisi eksik). Toplu silmeye geçiliyor...")
     except Exception as e:
         log.error("delete_chat_history failed: %s", e)
 
@@ -154,7 +154,7 @@ async def deleteall_callback(client, callback: CallbackQuery):
 
 async def _fallback_batch_delete(client, assistant, callback: CallbackQuery):
     chat_id = callback.message.chat.id
-    await _safe_edit(callback, "Fallback: batch-deleting messages…")
+    await _safe_edit(callback, "Yedek yöntem: mesajlar toplu siliniyor...")
     batch, count = [], 0
 
     async for msg in assistant.get_chat_history(chat_id):
@@ -179,7 +179,7 @@ async def _fallback_batch_delete(client, assistant, callback: CallbackQuery):
             log.error("Final batch delete error: %s", e)
 
     try:
-        await _safe_edit(callback, f"✅ Fallback deleted approx. {count} messages.")
+        await _safe_edit(callback, f"✅ Yedek yöntemle yaklaşık {count} mesaj silindi.")
     finally:
         ass_id = (await assistant.get_me()).id
         try:

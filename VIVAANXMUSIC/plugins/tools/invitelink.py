@@ -1,7 +1,9 @@
 import os
+
 from pyrogram import Client, filters
+from pyrogram.errors import ChannelInvalid, ChannelPrivate, FloodWait
 from pyrogram.types import Message
-from pyrogram.errors import FloodWait, ChannelInvalid, ChannelPrivate
+
 from VIVAANXMUSIC import app
 from VIVAANXMUSIC.misc import SUDOERS
 
@@ -11,16 +13,19 @@ async def give_link_command(client: Client, message: Message):
     try:
         link = await app.export_chat_invite_link(message.chat.id)
         await message.reply_text(
-            f"🔗 **ɪɴᴠɪᴛᴇ ʟɪɴᴋ ғᴏʀ** `{message.chat.title}`:\n{link}"
+            f"**`{message.chat.title}` için davet bağlantısı:**\n{link}"
         )
     except Exception as e:
-        await message.reply_text(f"❌ ᴇʀʀᴏʀ ɢᴇɴᴇʀᴀᴛɪɴɢ ʟɪɴᴋ:\n`{e}`")
+        await message.reply_text(f"Bağlantı oluşturulamadı:\n`{e}`")
 
 
-@app.on_message(filters.command(["link", "invitelink"], prefixes=["/", "!", ".", "#", "?"]) & SUDOERS)
+@app.on_message(
+    filters.command(["link", "invitelink"], prefixes=["/", "!", ".", "#", "?"])
+    & SUDOERS
+)
 async def link_command_handler(client: Client, message: Message):
     if len(message.command) != 2:
-        return await message.reply("**ᴜsᴀɢᴇ:** `/link <group_id>`")
+        return await message.reply("**Kullanım:** `/link <grup_id>`")
 
     group_id = message.command[1]
     file_name = f"group_info_{group_id}.txt"
@@ -28,14 +33,18 @@ async def link_command_handler(client: Client, message: Message):
     try:
         chat = await client.get_chat(int(group_id))
         if not chat:
-            return await message.reply("⚠️ **ᴄᴏᴜʟᴅ ɴᴏᴛ ғᴇᴛᴄʜ ɢʀᴏᴜᴘ ɪɴғᴏ.**")
+            return await message.reply("**Grup bilgisi alınamadı.**")
 
         try:
             invite_link = await client.export_chat_invite_link(chat.id)
         except (ChannelInvalid, ChannelPrivate):
-            return await message.reply("🚫 **ɪ ᴅᴏɴ'ᴛ ʜᴀᴠᴇ ᴀᴄᴄᴇss ᴛᴏ ᴛʜɪs ɢʀᴏᴜᴘ/ᴄʜᴀɴɴᴇʟ.**")
+            return await message.reply(
+                "**Bu grup veya kanala erişim iznim yok.**"
+            )
         except FloodWait as e:
-            return await message.reply(f"⏳ ʀᴀᴛᴇ ʟɪᴍɪᴛ: ᴡᴀɪᴛ `{e.value}` seconds.")
+            return await message.reply(
+                f"**Hız sınırı:** `{e.value}` saniye bekleyin."
+            )
 
         group_data = {
             "id": chat.id,
@@ -61,15 +70,15 @@ async def link_command_handler(client: Client, message: Message):
             chat_id=message.chat.id,
             document=file_name,
             caption=(
-                f"📂 **ɢʀᴏᴜᴘ ɪɴғᴏ ꜰᴏʀ** `{chat.title}`\n"
-                f"📌 **sᴄʀᴀᴘᴇᴅ ʙʏ:** @{app.username}"
+                f"**`{chat.title}` için grup bilgisi**\n"
+                f"**Hazırlayan:** @{app.username}"
             ),
         )
 
-    except (ValueError):
-        await message.reply("❌ **ɪɴᴠᴀʟɪᴅ ɢʀᴏᴜᴘ ɪᴅ. ᴘʟᴇᴀsᴇ ᴘʀᴏᴠɪᴅᴇ ᴀ ᴠᴀʟɪᴅ ɢʀᴏᴜᴘ ɪᴅ.**")
+    except ValueError:
+        await message.reply("**Geçersiz grup ID. Lütfen geçerli bir grup ID yazın.**")
     except Exception as e:
-        await message.reply_text(f"❌ ᴇʀʀᴏʀ:\n`{str(e)}`")
+        await message.reply_text(f"**Hata:**\n`{str(e)}`")
 
     finally:
         if os.path.exists(file_name):

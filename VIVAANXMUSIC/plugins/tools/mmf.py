@@ -11,7 +11,7 @@ async def mmf(_, message: Message):
     reply_message = message.reply_to_message
 
     if len(message.text.split()) < 2:
-        await message.reply_text("**Give me text after /mmf to memify.**")
+        await message.reply_text("**Meme yapmak için /mmf sonrasına metin yazın.**")
         return
     if not reply_message or not (
         reply_message.photo
@@ -21,7 +21,7 @@ async def mmf(_, message: Message):
             and (reply_message.document.mime_type or "").startswith("image/")
         )
     ):
-        await message.reply_text("**Reply to an image or sticker to memify.**")
+        await message.reply_text("**Meme yapmak için bir görsele veya çıkartmaya yanıt verin.**")
         return
 
     msg = await message.reply_text("❄️")
@@ -29,7 +29,7 @@ async def mmf(_, message: Message):
     try:
         file = await app.download_media(reply_message)
     except Exception as e:
-        await msg.edit(f"❌ Failed to download media.\nError: {e}")
+        await msg.edit(f"Medya indirilemedi.\nHata: {e}")
         return
 
     meme = None
@@ -39,7 +39,7 @@ async def mmf(_, message: Message):
         await app.send_document(chat_id, document=meme)
         sent = True
     except Exception as e:
-        await msg.edit(f"Failed to create meme.\nError: {e}")
+        await msg.edit(f"Meme oluşturulamadı.\nHata: {e}")
         return
     finally:
         if sent:

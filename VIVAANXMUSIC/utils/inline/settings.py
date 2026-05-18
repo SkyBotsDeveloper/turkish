@@ -27,7 +27,7 @@ def setting_markup(_):
 def vote_mode_markup(_, current, mode: Union[bool, str] = None):
     buttons = [
         [
-            primary_button(text="Vᴏᴛɪɴɢ ᴍᴏᴅᴇ ➜", callback_data="VOTEANSWER"),
+            primary_button(text="Oylama modu ➜", callback_data="VOTEANSWER"),
             success_button(
                 text=_["ST_B_5"] if mode == True else _["ST_B_6"],
                 callback_data="VOMODECHANGE",
@@ -39,7 +39,7 @@ def vote_mode_markup(_, current, mode: Union[bool, str] = None):
         [
             danger_button(text="-2", callback_data="FERRARIUDTI M"),
             InlineKeyboardButton(
-                text=f"ᴄᴜʀʀᴇɴᴛ : {current}",
+                text=f"Geçerli : {current}",
                 callback_data="ANSWERVOMODE",
             ),
             success_button(text="+2", callback_data="FERRARIUDTI A"),

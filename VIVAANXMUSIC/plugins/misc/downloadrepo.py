@@ -21,34 +21,34 @@ from VIVAANXMUSIC.security import (
 async def download_repo(client: Client, message: Message):
     if len(message.command) != 2:
         return await message.reply_text(
-            "Please provide a GitHub repository URL.\n\n"
-            "Example: `/downloadrepo https://github.com/VivaanNetworkDev/VivaanXmusic3.0`",
+            "Lütfen bir GitHub depo URL'si girin.\n\n"
+            "Örnek: `/downloadrepo https://github.com/SkyBotsDeveloper/turkish`",
             parse_mode=ParseMode.MARKDOWN,
         )
 
     repo_url = message.command[1]
-    status_msg = await message.reply_text("Cloning the repository...")
+    status_msg = await message.reply_text("Depo klonlanıyor...")
     cleanup_dir = None
 
     try:
         zip_path, cleanup_dir = await clone_and_zip_repo(repo_url)
         await message.reply_document(
             zip_path,
-            caption="Repository downloaded and zipped.",
+            caption="Depo indirildi ve zip olarak hazırlandı.",
         )
     except SecurityError as exc:
         await message.reply_text(
-            f"Blocked by security policy: `{exc}`",
+            f"Güvenlik politikası tarafından engellendi: `{exc}`",
             parse_mode=ParseMode.MARKDOWN,
         )
     except git.exc.GitCommandError:
         await message.reply_text(
-            "Unable to download the specified GitHub repository.",
+            "Belirtilen GitHub deposu indirilemiyor.",
             parse_mode=ParseMode.MARKDOWN,
         )
     except Exception as exc:
         await message.reply_text(
-            f"Failed to prepare repository archive: `{exc}`",
+            f"Depo arşivi hazırlanamadı: `{exc}`",
             parse_mode=ParseMode.MARKDOWN,
         )
     finally:

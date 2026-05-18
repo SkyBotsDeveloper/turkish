@@ -32,8 +32,8 @@ def get_prompt(message: Message) -> str | None:
 
 def format_response(command_name: str, model_name: str, content: str) -> str:
     return (
-        f"Command: {command_name}\n"
-        f"Engine: {model_name}\n\n"
+        f"Komut: {command_name}\n"
+        f"Motor: {model_name}\n\n"
         f"{content}"
     )
 
@@ -74,7 +74,7 @@ def get_vision_prompt(message: Message) -> str:
     parts = source.split(None, 1)
     if len(parts) > 1 and parts[1].strip():
         return parts[1].strip()
-    return "Describe this image."
+    return "Bu görseli açıkla."
 
 
 def normalize_image_bytes(file_path: str) -> tuple[bytes, str]:
@@ -98,7 +98,7 @@ async def handle_text_model(
 ):
     prompt = get_prompt(message)
     if not prompt:
-        return await message.reply_text("Please provide a prompt after the command.")
+        return await message.reply_text("Lütfen komuttan sonra bir istem yazın.")
 
     await client.send_chat_action(message.chat.id, ChatAction.TYPING)
     try:
@@ -146,7 +146,7 @@ async def geminivision_handler(client: Client, message: Message):
     file_id, mime_type = get_image_target(message)
     if not file_id:
         return await message.reply_text(
-            "Please reply to an image or static sticker with the /geminivision command."
+            "Lütfen /geminivision komutuyla bir görsele veya statik çıkartmaya yanıt verin."
         )
 
     prompt = get_vision_prompt(message)

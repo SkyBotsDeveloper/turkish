@@ -28,7 +28,7 @@ def admin_required(*privileges: str):
         @wraps(func)
         async def wrapper(client: Client, message: Message, *a, **kw):
             if not message.from_user:  # anonymous admin?
-                return await message.reply_text("Unhide your account to use this command.")
+                return await message.reply_text("Bu komutu kullanmak için hesabınızı gizlilikten çıkarın.")
 
             member = await message.chat.get_member(message.from_user.id)
             allowed = False
@@ -42,7 +42,7 @@ def admin_required(*privileges: str):
 
             if not allowed:
                 missing = ", ".join(privileges) or "admin"
-                return await message.reply_text(f"You lack `{missing}` permission.")
+                return await message.reply_text(f"`{missing}` izniniz yok.")
             return await func(client, message, *a, **kw)
 
         return wrapper
@@ -60,7 +60,7 @@ def _require_bot_priv(flag: str, friendly: str):
             me = await client.get_chat_member(message.chat.id, BOT_USERNAME)
             if not (me.status == ChatMemberStatus.ADMINISTRATOR and getattr(me.privileges, flag)):
                 return await message.reply_text(
-                    f"I don’t have the right **{friendly}** in **{message.chat.title}**."
+                    f"**{message.chat.title}** içinde **{friendly}** yetkim yok."
                 )
             return await func(client, message, *a, **kw)
 
@@ -69,12 +69,12 @@ def _require_bot_priv(flag: str, friendly: str):
     return deco
 
 
-bot_admin = _require_bot_priv("can_manage_chat", "to manage chat")
-bot_can_ban = _require_bot_priv("can_restrict_members", "to restrict members")
-bot_can_change_info = _require_bot_priv("can_change_info", "to change group info")
-bot_can_promote = _require_bot_priv("can_promote_members", "to promote members")
-bot_can_pin = _require_bot_priv("can_pin_messages", "to pin messages")
-bot_can_del = _require_bot_priv("can_delete_messages", "to delete messages")
+bot_admin = _require_bot_priv("can_manage_chat", "sohbeti yönetme")
+bot_can_ban = _require_bot_priv("can_restrict_members", "üyeleri kısıtlama")
+bot_can_change_info = _require_bot_priv("can_change_info", "grup bilgisini değiştirme")
+bot_can_promote = _require_bot_priv("can_promote_members", "üyeleri terfi ettirme")
+bot_can_pin = _require_bot_priv("can_pin_messages", "mesaj sabitleme")
+bot_can_del = _require_bot_priv("can_delete_messages", "mesaj silme")
 
 
 # ────────────────────────────────────────────────────────────
@@ -88,18 +88,18 @@ def user_admin(func: Handler) -> Handler:
     @wraps(func)
     async def wrapper(client: Client, message: Message, *a, **kw):
         if message.chat.type == ChatType.PRIVATE:
-            return await message.reply("Use this command in groups only.")
+            return await message.reply("Bu komutu yalnızca gruplarda kullanın.")
 
         if message.sender_chat:  # anonymous channel admin
             if message.sender_chat.id == message.chat.id:
-                return await message.reply("Anonymous admin: please switch to your user account.")
-            return await message.reply_text("You are not an admin.")
+                return await message.reply("Anonim yönetici: lütfen kullanıcı hesabınıza geçin.")
+            return await message.reply_text("Yönetici değilsiniz.")
 
         user_id = message.from_user.id
         member = await client.get_chat_member(message.chat.id, user_id)
 
         if (member.status not in COMMANDERS) and user_id not in SUDOERS.user_ids:
-            return await message.reply_text("You are not an admin.")
+            return await message.reply_text("Yönetici değilsiniz.")
         return await func(client, message, *a, **kw)
 
     return wrapper
@@ -114,7 +114,7 @@ def _user_priv_required(flag: str, friendly: str):
                 (user.status in COMMANDERS and not getattr(user.privileges, flag, False))
                 and message.from_user.id not in SUDOERS.user_ids
             ):
-                return await message.reply_text(f"You lack the right to {friendly}.")
+                return await message.reply_text(f"{friendly} yetkiniz yok.")
             return await func(client, message, *a, **kw)
 
         return inner
@@ -122,7 +122,7 @@ def _user_priv_required(flag: str, friendly: str):
     return deco
 
 
-user_can_ban = _user_priv_required("can_restrict_members", "restrict users")
-user_can_del = _user_priv_required("can_delete_messages", "delete messages")
-user_can_change_info = _user_priv_required("can_change_info", "change group info")
-user_can_promote = _user_priv_required("can_promote_members", "promote users")
+user_can_ban = _user_priv_required("can_restrict_members", "kullanıcıları kısıtlama")
+user_can_del = _user_priv_required("can_delete_messages", "mesaj silme")
+user_can_change_info = _user_priv_required("can_change_info", "grup bilgisini değiştirme")
+user_can_promote = _user_priv_required("can_promote_members", "kullanıcı terfi ettirme")

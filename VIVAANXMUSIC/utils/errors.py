@@ -23,7 +23,7 @@ async def send_large_error(text: str, caption: str, filename: str):
     try:
         paste_url = await VIVAANBIN(text)
         if paste_url:
-            await app.send_message(LOGGER_ID, f"{caption}\n\nPaste: {paste_url}")
+            await app.send_message(LOGGER_ID, f"{caption}\n\nKayıt: {paste_url}")
             return
     except Exception:
         pass
@@ -31,22 +31,22 @@ async def send_large_error(text: str, caption: str, filename: str):
     path = f"{filename}.txt"
     async with aiofiles.open(path, "w", encoding="utf-8") as handle:
         await handle.write(text)
-    await app.send_document(LOGGER_ID, path, caption="Error Log (Fallback)")
+    await app.send_document(LOGGER_ID, path, caption="Yedek hata kaydı")
     os.remove(path)
 
 
 def format_traceback(err, tb, label: str, extras: dict | None = None) -> str:
     exc_type = type(err).__name__
     parts = [
-        f"<b>{label} Captured</b>",
-        f"<b>Error Type:</b> <code>{exc_type}</code>",
+        f"<b>{label} yakalandı</b>",
+        f"<b>Hata türü:</b> <code>{exc_type}</code>",
     ]
     if extras:
         parts.extend(
             f"<b>{key}:</b> <code>{redact_secrets(str(value))}</code>"
             for key, value in extras.items()
         )
-    parts.append(f"\n<b>Traceback:</b>\n<pre>{redact_secrets(tb)}</pre>")
+    parts.append(f"\n<b>İz kaydı:</b>\n<pre>{redact_secrets(tb)}</pre>")
     return redact_secrets("\n".join(parts))
 
 
@@ -68,10 +68,10 @@ async def log_ignored_error(err, tb, label, extras=None):
 
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = [
-        f"\n--- Ignored Error | {label} @ {timestamp} ---",
-        f"Type: {type(err).__name__}",
+        f"\n--- Yok sayılan hata | {label} @ {timestamp} ---",
+        f"Tür: {type(err).__name__}",
         *(f"{key}: {redact_secrets(str(value))}" for key, value in (extras or {}).items()),
-        "Traceback:",
+        "İz kaydı:",
         redact_secrets(tb.strip()),
         "------------------------------------------\n",
     ]
@@ -89,12 +89,12 @@ def capture_err(func):
         except Exception as err:
             tb = "".join(traceback.format_exception(*sys.exc_info()))
             extras = {
-                "User": message.from_user.mention if message.from_user else "N/A",
-                "Command": message.text or message.caption,
-                "Chat ID": message.chat.id,
+                "Kullanıcı": message.from_user.mention if message.from_user else "Yok",
+                "Komut": message.text or message.caption,
+                "Sohbet ID": message.chat.id,
             }
             filename = f"error_log_{message.chat.id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-            await handle_trace(err, tb, "Error", filename, extras)
+            await handle_trace(err, tb, "Hata", filename, extras)
             raise err
 
     return wrapper
@@ -108,14 +108,14 @@ def capture_callback_err(func):
         except Exception as err:
             tb = "".join(traceback.format_exception(*sys.exc_info()))
             extras = {
-                "User": callback_query.from_user.mention if callback_query.from_user else "N/A",
-                "Chat ID": callback_query.message.chat.id,
+                "Kullanıcı": callback_query.from_user.mention if callback_query.from_user else "Yok",
+                "Sohbet ID": callback_query.message.chat.id,
             }
             filename = (
                 f"cb_error_log_{callback_query.message.chat.id}_"
                 f"{datetime.now().strftime('%Y%m%d_%H%M%S')}"
             )
-            await handle_trace(err, tb, "Callback Error", filename, extras)
+            await handle_trace(err, tb, "Geri çağırma hatası", filename, extras)
             raise err
 
     return wrapper
@@ -130,9 +130,9 @@ def capture_internal_err(func):
             raise
         except Exception as err:
             tb = "".join(traceback.format_exception(*sys.exc_info()))
-            extras = {"Function": func.__name__}
+            extras = {"Fonksiyon": func.__name__}
             filename = f"internal_error_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-            await handle_trace(err, tb, "Internal Error", filename, extras)
+            await handle_trace(err, tb, "İç hata", filename, extras)
             raise err
 
     return wrapper

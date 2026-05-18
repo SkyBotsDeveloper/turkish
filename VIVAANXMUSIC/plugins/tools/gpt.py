@@ -28,7 +28,7 @@ def _build_fullname(
     first = first_name or ""
     last = (last_name or "").strip()
     full = (f"{first} {last}".strip()) or (f"@{username}" if username else "")
-    return full or "there"
+    return full or "oradaki kullanıcı"
 
 
 def _user_mention_text(user) -> str:
@@ -56,9 +56,9 @@ def get_requester_identity(message: Message) -> tuple[str, str]:
         )
         return full, _user_mention_text(user)
     if message.sender_chat:
-        title = message.sender_chat.title or "there"
+        title = message.sender_chat.title or "oradaki kullanıcı"
         return title, title
-    return "there", "there"
+    return "oradaki kullanıcı", "oradaki kullanıcı"
 
 
 def get_prompt(message: Message) -> str | None:
@@ -77,7 +77,7 @@ def get_prompt(message: Message) -> str | None:
 
 
 def build_response_text(model_name: str, content: str) -> str:
-    return f"Engine: {model_name}\n\n{content}"
+    return f"Motor: {model_name}\n\n{content}"
 
 
 async def send_chunked_reply(message: Message, text: str):
@@ -99,17 +99,17 @@ async def process_query(
 
     if len(message.command) < 2 and not message.reply_to_message:
         return await message.reply_text(
-            f"Hello {mention}, how can I assist you today?",
+            f"Merhaba {mention}, bugün size nasıl yardımcı olabilirim?",
             disable_web_page_preview=True,
         )
 
     query = get_prompt(message)
     if not query:
-        return await message.reply_text("Please provide a prompt after the command.")
+        return await message.reply_text("Lütfen komuttan sonra bir istem yazın.")
 
     if len(query) > 4000:
         return await message.reply_text(
-            "Your prompt is too long (max 4000 characters). Please shorten it."
+            "İsteminiz çok uzun (en fazla 4000 karakter). Lütfen kısaltın."
         )
 
     audio_file = None
@@ -129,7 +129,7 @@ async def process_query(
             content = result.content[:1000]
             with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as handle:
                 audio_file = handle.name
-            tts_engine = gTTS(text=content, lang="en")
+            tts_engine = gTTS(text=content, lang="tr")
             tts_engine.save(audio_file)
             await client.send_voice(chat_id=message.chat.id, voice=audio_file)
         else:
@@ -138,7 +138,7 @@ async def process_query(
                 build_response_text(result.model, result.content),
             )
     except asyncio.TimeoutError:
-        await message.reply_text("Timeout. Please try again in a moment.")
+        await message.reply_text("Zaman aşımı oldu. Lütfen birazdan tekrar deneyin.")
     except FreeAIError as exc:
         await message.reply_text(str(exc))
     finally:

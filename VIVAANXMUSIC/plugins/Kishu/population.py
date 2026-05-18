@@ -10,7 +10,7 @@ from VIVAANXMUSIC import app
 async def country_command_handler(client: Client, message: Message):
     if len(message.text.split()) < 2:
         return await message.reply_text(
-            "Please provide a valid country code. Example: /population US"
+            "Lütfen geçerli bir ülke kodu girin. Örnek: /population TR"
         )
 
     country_code = message.text.split(maxsplit=1)[1].strip()
@@ -22,23 +22,23 @@ async def country_command_handler(client: Client, message: Message):
         country_info = response.json()
 
         if country_info:
-            country_name = country_info[0].get("name", {}).get("common", "N/A")
-            capital = country_info[0].get("capital", ["N/A"])[0]
-            population = country_info[0].get("population", "N/A")
+            country_name = country_info[0].get("name", {}).get("common", "Yok")
+            capital = country_info[0].get("capital", ["Yok"])[0]
+            population = country_info[0].get("population", "Yok")
 
             response_text = (
-                f"🌍 **Country Information**\n\n"
-                f"**Name:** {country_name}\n"
-                f"**Capital:** {capital}\n"
-                f"**Population:** {population:,}"
+                f"🌍 **Ülke Bilgisi**\n\n"
+                f"**Ad:** {country_name}\n"
+                f"**Başkent:** {capital}\n"
+                f"**Nüfus:** {population:,}"
             )
         else:
-            response_text = "❌ Country information could not be fetched."
+            response_text = "❌ Ülke bilgisi alınamadı."
 
     except requests.exceptions.HTTPError:
-        response_text = "❌ Invalid country code. Please use a valid ISO code like `IN`, `US`, etc."
+        response_text = "❌ Geçersiz ülke kodu. `TR`, `US` gibi geçerli bir ISO kodu kullanın."
     except Exception as err:
-        print(f"Error: {err}")
-        response_text = "⚠️ An unexpected error occurred. Please try again later."
+        print(f"Hata: {err}")
+        response_text = "⚠️ Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin."
 
     await message.reply_text(response_text, parse_mode=ParseMode.MARKDOWN)

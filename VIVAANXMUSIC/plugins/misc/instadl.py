@@ -35,12 +35,12 @@ COMMAND_PLATFORMS = {
 }
 
 USAGE_TEXT = {
-    "instagram": "Usage: /insta [Instagram URL]",
-    "facebook": "Usage: /facebook [Facebook URL]",
-    "snapchat": "Usage: /snap [Snapchat URL]",
-    "youtube": "Usage: /youtube [YouTube URL]",
-    "x": "Usage: /x [X/Twitter post URL]",
-    "tiktok": "Usage: /tiktok [TikTok URL]",
+    "instagram": "Kullanım: /insta [Instagram URL]",
+    "facebook": "Kullanım: /facebook [Facebook URL]",
+    "snapchat": "Kullanım: /snap [Snapchat URL]",
+    "youtube": "Kullanım: /youtube [YouTube URL]",
+    "x": "Kullanım: /x [X/Twitter gönderi URL'si]",
+    "tiktok": "Kullanım: /tiktok [TikTok URL]",
 }
 
 
@@ -81,7 +81,7 @@ async def _send_bundle_text(message: Message, bundle: SocialDownloadBundle, plat
     export_text = "\n\n".join(part.strip() for part in text_items if part.strip()) or bundle.note_text
     export_text = str(export_text or "").strip()
     if not export_text:
-        raise SocialDownloadError(f"No readable {platform} post text was found.")
+        raise SocialDownloadError(f"Okunabilir {platform} gönderi metni bulunamadı.")
 
     for chunk in _chunk_text(export_text):
         await message.reply_text(chunk, disable_web_page_preview=True)
@@ -93,9 +93,9 @@ def _prepare_media_caption(
     total: int,
     limit: int = 900,
 ) -> tuple[str | None, str]:
-    header_parts = [f"Downloaded from {platform.title()}"]
+    header_parts = [f"{platform.title()} üzerinden indirildi"]
     if total > 1:
-        header_parts.append(f"Showing {total} media items.")
+        header_parts.append(f"{total} medya öğesi gösteriliyor.")
     header = "\n".join(part for part in header_parts if part).strip()
 
     note_text = str(bundle.note_text or "").strip()
@@ -131,7 +131,7 @@ def _prepare_media_caption(
 
 async def _download_youtube_video(source_url: str) -> tuple[str, str]:
     if not await YouTube.exists(source_url):
-        raise SocialDownloadError("Invalid YouTube URL.")
+        raise SocialDownloadError("Geçersiz YouTube URL'si.")
 
     details, video_id = await YouTube.track(source_url)
     file_path, _ = await YouTube.download(
@@ -141,9 +141,9 @@ async def _download_youtube_video(source_url: str) -> tuple[str, str]:
         videoid=True,
     )
     if not file_path or not os.path.exists(file_path):
-        raise SocialDownloadError("YouTube video could not be downloaded.")
+        raise SocialDownloadError("YouTube videosu indirilemedi.")
 
-    title = (details or {}).get("title") or "YouTube Video"
+    title = (details or {}).get("title") or "YouTube videosu"
     return file_path, title
 
 
@@ -193,7 +193,7 @@ async def social_download(_, message: Message):
     if not source_url:
         return await message.reply_text(USAGE_TEXT[platform])
 
-    status = await message.reply_text(f"Fetching {platform} media...")
+    status = await message.reply_text(f"{platform} medyası alınıyor...")
     temp_dir = None
     youtube_file_path = None
 
@@ -204,7 +204,7 @@ async def social_download(_, message: Message):
             youtube_file_path = file_path
             await message.reply_video(
                 file_path,
-                caption=f"Downloaded from YouTube\n{title}",
+                caption=f"YouTube'dan indirildi\n{title}",
                 supports_streaming=True,
             )
             return await status.delete()
@@ -236,11 +236,11 @@ async def social_download(_, message: Message):
 
         await status.delete()
     except SecurityError as exc:
-        await status.edit_text(f"Blocked by security policy: {exc}")
+        await status.edit_text(f"Güvenlik politikası tarafından engellendi: {exc}")
     except SocialDownloadError as exc:
-        await status.edit_text(f"Error downloading {platform} media: {exc}")
+        await status.edit_text(f"{platform} medyası indirilirken hata: {exc}")
     except Exception as exc:
-        await status.edit_text(f"Error downloading {platform} media: {exc}")
+        await status.edit_text(f"{platform} medyası indirilirken hata: {exc}")
     finally:
         if temp_dir and os.path.exists(temp_dir):
             shutil.rmtree(temp_dir, ignore_errors=True)

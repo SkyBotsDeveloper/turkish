@@ -56,7 +56,7 @@ async def _join_youtube_with_fallback(
         videoid=vidid,
     )
     if not fallback_path:
-        raise AssistantErr("Unable to prepare YouTube stream.")
+        raise AssistantErr("YouTube yayını hazırlanamadı.")
     await JARVIS.join_call(
         chat_id,
         original_chat_id,
@@ -182,7 +182,7 @@ async def stream(
         if count == 0:
             if queue_was_full:
                 raise AssistantErr(
-                    f"Queue limit reached. Only {QUEUE_LIMIT} tracks are allowed per chat."
+                    f"Kuyruk sınırına ulaşıldı. Sohbet başına yalnızca {QUEUE_LIMIT} parça eklenebilir."
                 )
             return
         link = await VIVAANBIN(msg)

@@ -87,15 +87,15 @@ def _build_buttons(page: int) -> InlineKeyboardMarkup:
     if page == 0:
         keyboard.append(
             [
-                InlineKeyboardButton("ᴄʟᴏsᴇ", callback_data="close_reply"),
-                InlineKeyboardButton("ɴᴇxᴛ ➻", callback_data="nxt"),
+                InlineKeyboardButton("Kapat", callback_data="close_reply"),
+                InlineKeyboardButton("Sonraki ➻", callback_data="nxt"),
             ]
         )
     else:
         keyboard.append(
             [
-                InlineKeyboardButton("ᴄʟᴏsᴇ", callback_data="close_reply"),
-                InlineKeyboardButton("ʙᴀᴄᴋ", callback_data="nxt+0"),
+                InlineKeyboardButton("Kapat", callback_data="close_reply"),
+                InlineKeyboardButton("Geri", callback_data="nxt+0"),
             ]
         )
     return InlineKeyboardMarkup(keyboard)
@@ -116,7 +116,7 @@ async def style_buttons(_, message, cb=False):
 
     if len(message.command) < 2:
         return await message.reply_text(
-            "❌ Please provide text to style.\n\nExample: `/font Hello World!`",
+            "❌ Biçimlendirmek için metin girin.\n\nÖrnek: `/font Merhaba dünya!`",
             quote=True,
             reply_to_message_id=message.id,
         )
@@ -147,12 +147,12 @@ async def style(_, query):
 
     styler = STYLE_MAP.get(style_name)
     if not styler:
-        return await query.answer("Unknown style type.", show_alert=True)
+        return await query.answer("Bilinmeyen stil türü.", show_alert=True)
 
     text = _extract_source_text(query.message)
     if not text:
         return await query.answer(
-            "Original text was not found. Send /font again.",
+            "Orijinal metin bulunamadı. /font komutunu tekrar gönderin.",
             show_alert=True,
         )
 

@@ -61,11 +61,11 @@ async def animation_command(client: Client, message: Message):
     command = message.command[0].lower()
 
     if command not in commands:
-        return await message.reply_text("⚠️ That command is not supported.")
+        return await message.reply_text("⚠️ Bu komut desteklenmiyor.")
 
     gif_url = await get_animation(command)
     if not gif_url:
-        return await message.reply_text("❌ Couldn't fetch the animation. Please try again later.")
+        return await message.reply_text("❌ Animasyon alınamadı. Lütfen daha sonra tekrar deneyin.")
 
     sender_name = md_escape(message.from_user.first_name)
     sender = f"[{sender_name}](tg://user?id={message.from_user.id})"

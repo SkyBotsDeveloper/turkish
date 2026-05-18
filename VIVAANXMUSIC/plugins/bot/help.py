@@ -63,7 +63,7 @@ async def help_com_group(client: Client, message: Message, _):
 async def helper_cb(client: Client, callback_query: types.CallbackQuery, _):
     match = re.match(r"help_callback hb(\d+)_p(\d+)", callback_query.data)
     if not match:
-        return await callback_query.answer("Invalid callback.", show_alert=True)
+        return await callback_query.answer("Geçersiz işlem.", show_alert=True)
 
     number = int(match.group(1))
     current_page = int(match.group(2))
@@ -78,7 +78,7 @@ async def helper_cb(client: Client, callback_query: types.CallbackQuery, _):
 
     help_text = getattr(helpers, f"HELP_{number}", None)
     if not help_text:
-        return await callback_query.answer("Invalid help topic.", show_alert=True)
+        return await callback_query.answer("Geçersiz yardım konusu.", show_alert=True)
 
     await callback_query.edit_message_text(
         help_text,
@@ -91,7 +91,7 @@ async def helper_cb(client: Client, callback_query: types.CallbackQuery, _):
 @languageCB
 async def help_next_cb(client: Client, callback_query: types.CallbackQuery, _):
     if callback_query.data != "help_next_2":
-        return await callback_query.answer("No more pages.", show_alert=True)
+        return await callback_query.answer("Başka sayfa yok.", show_alert=True)
 
     await callback_query.edit_message_text(
         _["help_1"].format(SUPPORT_CHAT),
@@ -104,7 +104,7 @@ async def help_next_cb(client: Client, callback_query: types.CallbackQuery, _):
 @languageCB
 async def help_prev_cb(client: Client, callback_query: types.CallbackQuery, _):
     if callback_query.data != "help_prev_1":
-        return await callback_query.answer("No previous page.", show_alert=True)
+        return await callback_query.answer("Önceki sayfa yok.", show_alert=True)
 
     await callback_query.edit_message_text(
         _["help_1"].format(SUPPORT_CHAT),
@@ -122,7 +122,7 @@ async def help_back_cb(client: Client, callback_query: types.CallbackQuery, _):
     elif page == "2":
         keyboard = second_page(_)
     else:
-        return await callback_query.answer("Invalid page.", show_alert=True)
+        return await callback_query.answer("Geçersiz sayfa.", show_alert=True)
 
     await callback_query.edit_message_text(
         _["help_1"].format(SUPPORT_CHAT),
